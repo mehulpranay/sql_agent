@@ -7,7 +7,6 @@ __pycache__/
 spider_schema_lookup.pkl
 *.pkl
 
-
 # data and local files
 spider/
 dev.json
@@ -24,3 +23,4 @@ dev.json
 !demo_assets/databases/**/*.sqlite
 
 past_runs.txt
+runs_eval/
