@@ -1,0 +1,75 @@
+{
+ "idx": 534,
+ "question": "What are the first, middle, and last names, along with the ids, of all students who enrolled in 2 degree programs in one semester?",
+ "gold_sql": "SELECT T1.first_name ,  T1.middle_name ,  T1.last_name ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id HAVING count(*)  =  2",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for student names, ids, and degree program enrollment. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student first name",
+     "student middle name",
+     "student last name",
+     "student id",
+     "degree program enrollment",
+     "semester"
+    ]
+   },
+   "observation": "{'student first name': [{'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}], 'student middle name': [{'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}], 'student last name': [{'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]'}], 'degree program enrollment': [{'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]'}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []'}, {'column': 'degree_summary_description', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['architecto', 'cumque', 'placeat']\"}, {'column': 'department_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [13, 2, 8]'}], 'semester': [{'column': 'semester_description', 'format': 'text', 'table': 'Semesters', 'statistics': \"e.g: ['x', 'g', 'w']\"}, {'column': 'semester_name', 'format': 'text', 'table': 'Semesters', 'statistics': \"e.g: ['spring 2010', 'summer 2010', 'fall 2010']\"}, {'column': 'semester_id', 'format': 'number', 'table': 'Semesters', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'other_details', 'format': 'text', 'table': 'Semesters', 'statistics': 'e.g: []'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have all needed columns. Students.first_name, middle_name, last_name, student_id. Student_Enrolment has student_id, semester_id, degree_program_id. I need students who enrolled in 2 degree programs in one semester \u2014 group by student_id and semester_id, having COUNT(DISTINCT degree_program_id) = 2.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT s.first_name, s.middle_name, s.last_name, s.student_id FROM Students s JOIN Student_Enrolment se ON s.student_id = se.student_id GROUP BY se.student_id, se.semester_id HAVING COUNT(DISTINCT se.degree_program_id) = 2"
+   },
+   "observation": "[('Frida', 'Aisha', 'Huel', 7)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the student who enrolled in 2 degree programs in one semester.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:23:55+00:00",
+   "prompt_tokens": 5009,
+   "cache_hit": 4736,
+   "cache_miss": 273,
+   "completion_tokens": 88,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000107958
+  },
+  {
+   "time_utc": "2026-11-22T14:23:57+00:00",
+   "prompt_tokens": 6380,
+   "cache_hit": 4992,
+   "cache_miss": 1388,
+   "completion_tokens": 175,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000328176
+  },
+  {
+   "time_utc": "2026-11-22T14:23:58+00:00",
+   "prompt_tokens": 6582,
+   "cache_hit": 6400,
+   "cache_miss": 182,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.87e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,71 @@
+{
+ "idx": 356,
+ "question": "Return the ids corresponding to templates with the description 'Presentation'.",
+ "gold_sql": "SELECT T2.template_id FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code WHERE T1.template_type_description  =  \"Presentation\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the template description column and the template id column.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "template description",
+     "template id"
+    ]
+   },
+   "observation": "{'template description': [{'column': 'Template_Type_Description', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['Presentation', 'CV', 'Advertisement']\"}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\"}], 'template id': [{'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The description 'Presentation' is in Ref_Template_Types.Template_Type_Description. I need Templates.Template_ID. They join via Template_Type_Code.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Templates.Template_ID FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Presentation'"
+   },
+   "observation": "[(6,), (7,), (10,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the template IDs for 'Presentation' templates.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:21:42+00:00",
+   "prompt_tokens": 4834,
+   "cache_hit": 4608,
+   "cache_miss": 226,
+   "completion_tokens": 59,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.3124e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:21:43+00:00",
+   "prompt_tokens": 5303,
+   "cache_hit": 4864,
+   "cache_miss": 439,
+   "completion_tokens": 121,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00015304199999999996
+  },
+  {
+   "time_utc": "2026-11-22T14:21:44+00:00",
+   "prompt_tokens": 5448,
+   "cache_hit": 5248,
+   "cache_miss": 200,
+   "completion_tokens": 33,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.5544e-05
+  }
+ ],
+ "error": null
+}

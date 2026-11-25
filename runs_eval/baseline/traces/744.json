@@ -1,0 +1,71 @@
+{
+ "idx": 744,
+ "question": "How many countries speak both English and Dutch?",
+ "gold_sql": "SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Dutch\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to count countries that have both English and Dutch in countrylanguage. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need to count distinct CountryCode values in countrylanguage that have both 'English' and 'Dutch' languages.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) FROM (SELECT CountryCode FROM countrylanguage WHERE Language IN ('English', 'Dutch') GROUP BY CountryCode HAVING COUNT(DISTINCT Language) = 2)"
+   },
+   "observation": "[(3,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 3 countries that speak both English and Dutch.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T13:51:04+00:00",
+   "prompt_tokens": 4805,
+   "cache_hit": 4608,
+   "cache_miss": 197,
+   "completion_tokens": 66,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.2974e-05
+  },
+  {
+   "time_utc": "2026-11-22T13:51:05+00:00",
+   "prompt_tokens": 5295,
+   "cache_hit": 4864,
+   "cache_miss": 431,
+   "completion_tokens": 96,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013684199999999997
+  },
+  {
+   "time_utc": "2026-11-22T13:51:05+00:00",
+   "prompt_tokens": 5407,
+   "cache_hit": 5248,
+   "cache_miss": 159,
+   "completion_tokens": 34,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.9993999999999995e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,71 @@
+{
+ "idx": 387,
+ "question": "List the name of teachers whose hometown is not \"Little Lever Urban District\".",
+ "gold_sql": "SELECT Name FROM teacher WHERE Hometown != \"Little Lever Urban Distric\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the teacher name column and hometown column.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "teacher name",
+     "hometown"
+    ]
+   },
+   "observation": "{'teacher name': [{'column': 'Teacher_ID', 'format': 'number', 'table': 'teacher', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'Name', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Joseph Huts', 'Gustaaf Deloor', 'Vicente Carretero']\"}, {'column': 'Teacher_ID', 'format': 'number', 'table': 'course_arrange', 'statistics': 'e.g: [5, 3, 2]'}, {'column': 'Hometown', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Blackrod Urban District', 'Bolton County Borough', 'Farnworth Municipal Borough']\"}, {'column': 'Age', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['32', '29', '26']\"}], 'hometown': [{'column': 'Hometown', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Blackrod Urban District', 'Bolton County Borough', 'Farnworth Municipal Borough']\"}, {'column': 'Age', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['32', '29', '26']\"}, {'column': 'Name', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Joseph Huts', 'Gustaaf Deloor', 'Vicente Carretero']\"}, {'column': 'Course', 'format': 'text', 'table': 'course', 'statistics': \"e.g: ['Language Arts', 'Math', 'Science']\"}, {'column': 'Staring_Date', 'format': 'text', 'table': 'course', 'statistics': \"e.g: ['5 May', '6 May', '7 May']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both columns are in the teacher table: teacher.Name and teacher.Hometown.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Name FROM teacher WHERE Hometown <> 'Little Lever Urban District'"
+   },
+   "observation": "[('Joseph Huts',), ('Gustaaf Deloor',), ('Vicente Carretero',), ('John Deloor',), ('Kearsley Brown',), ('Lucy Wong',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the teachers whose hometown is not \"Little Lever Urban District\".",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:21:51+00:00",
+   "prompt_tokens": 4816,
+   "cache_hit": 4608,
+   "cache_miss": 208,
+   "completion_tokens": 57,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.922399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:21:52+00:00",
+   "prompt_tokens": 5314,
+   "cache_hit": 4864,
+   "cache_miss": 450,
+   "completion_tokens": 66,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012169200000000001
+  },
+  {
+   "time_utc": "2026-11-22T14:21:53+00:00",
+   "prompt_tokens": 5433,
+   "cache_hit": 5248,
+   "cache_miss": 185,
+   "completion_tokens": 36,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.5094e-05
+  }
+ ],
+ "error": null
+}

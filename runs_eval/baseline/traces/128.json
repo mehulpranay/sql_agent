@@ -1,0 +1,71 @@
+{
+ "idx": 128,
+ "question": "What is the average weight and year for each year?",
+ "gold_sql": "SELECT avg(Weight) ,  YEAR FROM CARS_DATA GROUP BY YEAR;",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for average weight and year grouped by year. I need to find columns for weight and year.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "weight",
+     "year"
+    ]
+   },
+   "observation": "{'weight': [{'column': 'Weight', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [3504, 3693, 3436]'}, {'column': 'Horsepower', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['130', '165', '150']\"}, {'column': 'MPG', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['18', '15', '16']\"}, {'column': 'Maker', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['amc', 'volkswagen', 'bmw']\"}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]'}], 'year': [{'column': 'Year', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [1970, 1971, 1972]'}, {'column': 'Country', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['1', '2', '3']\"}, {'column': 'Maker', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['amc', 'volkswagen', 'bmw']\"}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]'}, {'column': 'CountryName', 'format': 'text', 'table': 'countries', 'statistics': \"e.g: ['usa', 'germany', 'france']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both Weight and Year are in cars_data. I can query directly.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Year, AVG(Weight) FROM cars_data WHERE Year IS NOT NULL AND Weight IS NOT NULL GROUP BY Year"
+   },
+   "observation": "[(1970, 3441.3142857142857), (1971, 2960.344827586207), (1972, 3237.714285714286), (1973, 3419.025), (1974, 2877.925925925926), (1975, 3176.8), (1976, 3078.735294117647), (1977, 2997.3571428571427), (1978, 2861.8055555555557), (1979, 3055.344827586207)]....13 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the average weight per year successfully.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:19:54+00:00",
+   "prompt_tokens": 4842,
+   "cache_hit": 4608,
+   "cache_miss": 234,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.792400000000001e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:19:55+00:00",
+   "prompt_tokens": 5329,
+   "cache_hit": 4864,
+   "cache_miss": 465,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012934199999999998
+  },
+  {
+   "time_utc": "2026-11-22T14:19:56+00:00",
+   "prompt_tokens": 5552,
+   "cache_hit": 5376,
+   "cache_miss": 176,
+   "completion_tokens": 31,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.1128e-05
+  }
+ ],
+ "error": null
+}

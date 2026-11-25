@@ -1,0 +1,71 @@
+{
+ "idx": 745,
+ "question": "What is the number of nations that use English and Dutch?",
+ "gold_sql": "SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Dutch\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for the number of countries that use both English and Dutch. I need countrylanguage table with Language column and CountryCode.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "language",
+     "country code"
+    ]
+   },
+   "observation": "{'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need to count countries that have both English and Dutch in countrylanguage. I'll use a query counting distinct CountryCode that appear for both languages.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) FROM (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' INTERSECT SELECT CountryCode FROM countrylanguage WHERE Language = 'Dutch')"
+   },
+   "observation": "[(3,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 3 nations that use both English and Dutch.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:25:07+00:00",
+   "prompt_tokens": 4808,
+   "cache_hit": 4608,
+   "cache_miss": 200,
+   "completion_tokens": 71,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.642400000000001e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:25:09+00:00",
+   "prompt_tokens": 5303,
+   "cache_hit": 4864,
+   "cache_miss": 439,
+   "completion_tokens": 99,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000139842
+  },
+  {
+   "time_utc": "2026-11-22T14:25:10+00:00",
+   "prompt_tokens": 5418,
+   "cache_hit": 5248,
+   "cache_miss": 170,
+   "completion_tokens": 34,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.1644e-05
+  }
+ ],
+ "error": null
+}

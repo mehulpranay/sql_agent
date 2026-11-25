@@ -1,0 +1,98 @@
+{
+ "idx": 944,
+ "question": "What are the first name and last name of the professionals who have done treatment with cost below average?",
+ "gold_sql": "SELECT DISTINCT T1.first_name ,  T1.last_name FROM Professionals AS T1 JOIN Treatments AS T2 WHERE cost_of_treatment  <  ( SELECT avg(cost_of_treatment) FROM Treatments )",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for professional first name, last name, and treatment cost.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "professional first name",
+     "professional last name",
+     "treatment cost"
+    ]
+   },
+   "observation": "{'professional first name': [{'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'first_name', 'format': 'text', 'table': 'Owners', 'statistics': \"e.g: ['Nora', 'Melisa', 'Jaclyn']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]'}], 'professional last name': [{'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'last_name', 'format': 'text', 'table': 'Owners', 'statistics': \"e.g: ['Haley', 'DuBuque', 'Stoltenberg']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]'}], 'treatment cost': [{'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]'}, {'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\"}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\"}, {'column': 'treatment_type_description', 'format': 'text', 'table': 'Treatment_Types', 'statistics': \"e.g: ['Physical examination', 'Vaccination', 'Take for a Walk']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns: Professionals.first_name, Professionals.last_name, Treatments.cost_of_treatment. Join path: Professionals.professional_id = Treatments.professional_id. I need professionals who have done a treatment with cost below average. Let me verify the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Professionals.first_name",
+     "Professionals.last_name"
+    ],
+    "end": [
+     "Treatments.cost_of_treatment"
+    ]
+   },
+   "observation": "[('Professionals.first_name', 'Treatments.cost_of_treatment', 'Professionals.first_name <-> Professionals.professional_id = Treatments.professional_id <-> Treatments.cost_of_treatment'), ('Professionals.last_name', 'Treatments.cost_of_treatment', 'Professionals.last_name <-> Professionals.professional_id = Treatments.professional_id <-> Treatments.cost_of_treatment')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I have the join path. Now I'll write the query using a subquery for the average cost.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Professionals.first_name, Professionals.last_name FROM Professionals JOIN Treatments ON Professionals.professional_id = Treatments.professional_id WHERE Treatments.cost_of_treatment < (SELECT AVG(cost_of_treatment) FROM Treatments)"
+   },
+   "observation": "[('Domenica', 'Jacobs'), ('Vernice', 'Tillman'), ('Karley', 'Hyatt'), ('Ruben', \"O'Reilly\"), ('Monte', 'Kshlerin')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the professionals who have done treatments with cost below average.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:28:02+00:00",
+   "prompt_tokens": 4881,
+   "cache_hit": 4736,
+   "cache_miss": 145,
+   "completion_tokens": 68,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.6758e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:28:04+00:00",
+   "prompt_tokens": 5637,
+   "cache_hit": 4864,
+   "cache_miss": 773,
+   "completion_tokens": 129,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000207942
+  },
+  {
+   "time_utc": "2026-11-22T14:28:05+00:00",
+   "prompt_tokens": 5867,
+   "cache_hit": 5632,
+   "cache_miss": 235,
+   "completion_tokens": 104,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000114546
+  },
+  {
+   "time_utc": "2026-11-22T14:28:05+00:00",
+   "prompt_tokens": 6029,
+   "cache_hit": 5888,
+   "cache_miss": 141,
+   "completion_tokens": 35,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.9814e-05
+  }
+ ],
+ "error": null
+}

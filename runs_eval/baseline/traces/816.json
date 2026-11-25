@@ -1,0 +1,98 @@
+{
+ "idx": 816,
+ "question": "What is the language spoken by the largest percentage of people in each country?",
+ "gold_sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: This asks for the language with the largest percentage per country. I need columns for country, language, and percentage.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country name",
+     "language",
+     "percentage"
+    ]
+   },
+   "observation": "{'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'percentage': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Name, countrylanguage.Language, countrylanguage.Percentage. To get the max percentage per country, I'll use a correlated subquery or a join on max. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "country.Name"
+    ],
+    "end": [
+     "countrylanguage.Language",
+     "countrylanguage.Percentage"
+    ]
+   },
+   "observation": "[('country.Name', 'countrylanguage.Language', 'country.Name <-> country.Code = countrylanguage.CountryCode <-> countrylanguage.Language'), ('country.Name', 'countrylanguage.Percentage', 'country.Name <-> country.Code = countrylanguage.CountryCode <-> countrylanguage.Percentage')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I'll use a correlated subquery to get the language with the max percentage per country.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT c.Name, cl.Language, cl.Percentage FROM country c JOIN countrylanguage cl ON c.Code = cl.CountryCode WHERE cl.Percentage = (SELECT MAX(cl2.Percentage) FROM countrylanguage cl2 WHERE cl2.CountryCode = c.Code) ORDER BY c.Name"
+   },
+   "observation": "[('Afghanistan', 'Pashto', 52.4), ('Albania', 'Albaniana', 97.9), ('Algeria', 'Arabic', 86.0), ('American Samoa', 'Samoan', 90.6), ('Andorra', 'Spanish', 44.6), ('Angola', 'Ovimbundu', 37.2), ('Anguilla', 'English', 0.0), ('Antigua and Barbuda', 'Creole English', 95.7), ('Argentina', 'Spanish', 96.8), ('Armenia', 'Armenian', 93.4)]....241 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the language with the largest percentage for each country. The result is complete.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:26:56+00:00",
+   "prompt_tokens": 4811,
+   "cache_hit": 4608,
+   "cache_miss": 203,
+   "completion_tokens": 70,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.6274e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:26:57+00:00",
+   "prompt_tokens": 5520,
+   "cache_hit": 4864,
+   "cache_miss": 656,
+   "completion_tokens": 113,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018079199999999999
+  },
+  {
+   "time_utc": "2026-11-22T14:26:58+00:00",
+   "prompt_tokens": 5706,
+   "cache_hit": 5504,
+   "cache_miss": 202,
+   "completion_tokens": 113,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011461199999999999
+  },
+  {
+   "time_utc": "2026-11-22T14:26:59+00:00",
+   "prompt_tokens": 5979,
+   "cache_hit": 5760,
+   "cache_miss": 219,
+   "completion_tokens": 39,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.353e-05
+  }
+ ],
+ "error": null
+}

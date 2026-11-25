@@ -1,0 +1,72 @@
+{
+ "idx": 821,
+ "question": "Return the codes of countries for which Spanish is the predominantly spoken language.",
+ "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the countrylanguage table columns for language and percentage, and country code.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "language name",
+     "percentage spoken",
+     "country code"
+    ]
+   },
+   "observation": "{'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}], 'percentage spoken': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}], 'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All needed columns are in countrylanguage: Language, Percentage, CountryCode. \"Predominantly spoken\" means the language with the highest percentage in each country. I'll find countries where Spanish has the maximum percentage.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT cl.CountryCode FROM countrylanguage cl WHERE cl.Language = 'Spanish' AND cl.Percentage = (SELECT MAX(cl2.Percentage) FROM countrylanguage cl2 WHERE cl2.CountryCode = cl.CountryCode)"
+   },
+   "observation": "[('AND',), ('ARG',), ('BOL',), ('CHL',), ('COL',), ('CRI',), ('CUB',), ('DOM',), ('ECU',), ('ESP',)]....21 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the country codes where Spanish is the predominantly spoken language.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:27:12+00:00",
+   "prompt_tokens": 4810,
+   "cache_hit": 4608,
+   "cache_miss": 202,
+   "completion_tokens": 67,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.432399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:27:13+00:00",
+   "prompt_tokens": 5521,
+   "cache_hit": 4864,
+   "cache_miss": 657,
+   "completion_tokens": 126,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000188742
+  },
+  {
+   "time_utc": "2026-11-22T14:27:14+00:00",
+   "prompt_tokens": 5713,
+   "cache_hit": 5504,
+   "cache_miss": 209,
+   "completion_tokens": 35,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.886199999999999e-05
+  }
+ ],
+ "error": null
+}

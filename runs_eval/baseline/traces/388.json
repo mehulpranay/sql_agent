@@ -1,0 +1,71 @@
+{
+ "idx": 388,
+ "question": "What are the names of the teachers whose hometown is not \"Little Lever Urban District\"?",
+ "gold_sql": "SELECT Name FROM teacher WHERE Hometown != \"Little Lever Urban Distric\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need teacher name and hometown columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "teacher name",
+     "hometown"
+    ]
+   },
+   "observation": "{'teacher name': [{'column': 'Teacher_ID', 'format': 'number', 'table': 'teacher', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'Name', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Joseph Huts', 'Gustaaf Deloor', 'Vicente Carretero']\"}, {'column': 'Teacher_ID', 'format': 'number', 'table': 'course_arrange', 'statistics': 'e.g: [5, 3, 2]'}, {'column': 'Hometown', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Blackrod Urban District', 'Bolton County Borough', 'Farnworth Municipal Borough']\"}, {'column': 'Age', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['32', '29', '26']\"}], 'hometown': [{'column': 'Hometown', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Blackrod Urban District', 'Bolton County Borough', 'Farnworth Municipal Borough']\"}, {'column': 'Age', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['32', '29', '26']\"}, {'column': 'Name', 'format': 'text', 'table': 'teacher', 'statistics': \"e.g: ['Joseph Huts', 'Gustaaf Deloor', 'Vicente Carretero']\"}, {'column': 'Course', 'format': 'text', 'table': 'course', 'statistics': \"e.g: ['Language Arts', 'Math', 'Science']\"}, {'column': 'Staring_Date', 'format': 'text', 'table': 'course', 'statistics': \"e.g: ['5 May', '6 May', '7 May']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both columns are in the teacher table. Simple query.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Name FROM teacher WHERE Hometown <> 'Little Lever Urban District'"
+   },
+   "observation": "[('Joseph Huts',), ('Gustaaf Deloor',), ('Vicente Carretero',), ('John Deloor',), ('Kearsley Brown',), ('Lucy Wong',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:21:54+00:00",
+   "prompt_tokens": 4818,
+   "cache_hit": 4608,
+   "cache_miss": 210,
+   "completion_tokens": 53,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.712399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:21:55+00:00",
+   "prompt_tokens": 5312,
+   "cache_hit": 4864,
+   "cache_miss": 448,
+   "completion_tokens": 62,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011899199999999999
+  },
+  {
+   "time_utc": "2026-11-22T14:21:56+00:00",
+   "prompt_tokens": 5427,
+   "cache_hit": 5248,
+   "cache_miss": 179,
+   "completion_tokens": 20,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.459399999999999e-05
+  }
+ ],
+ "error": null
+}

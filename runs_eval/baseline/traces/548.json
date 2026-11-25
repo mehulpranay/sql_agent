@@ -1,0 +1,97 @@
+{
+ "idx": 548,
+ "question": "What is the name of the course with the most students enrolled?",
+ "gold_sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the course name and count of enrolled students. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "student enrollment",
+     "student id"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\"}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}], 'student enrollment': [{'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Student_Enrolment', 'statistics': 'e.g: []'}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Courses.course_name is the name. Student_Enrolment_Courses links students to courses. I need to count students per course. Let me find the path between course_name and student enrollment.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Courses.course_name"
+    ],
+    "end": [
+     "Student_Enrolment_Courses.student_enrolment_id"
+    ]
+   },
+   "observation": "[('Courses.course_name', 'Student_Enrolment_Courses.student_enrolment_id', 'Courses.course_name <-> Courses.course_id = Student_Enrolment_Courses.course_id <-> Student_Enrolment_Courses.student_enrolment_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I can join Courses to Student_Enrolment_Courses via course_id, then count enrollments per course. The course with the most students enrolled = highest count of student_enrolment_id.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Courses.course_name, COUNT(Student_Enrolment_Courses.student_enrolment_id) AS cnt FROM Courses JOIN Student_Enrolment_Courses ON Courses.course_id = Student_Enrolment_Courses.course_id GROUP BY Courses.course_name ORDER BY cnt DESC LIMIT 1"
+   },
+   "observation": "[('rs', 2)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the course with the most students enrolled.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:24:13+00:00",
+   "prompt_tokens": 4992,
+   "cache_hit": 4736,
+   "cache_miss": 256,
+   "completion_tokens": 69,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.4008e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:24:14+00:00",
+   "prompt_tokens": 5679,
+   "cache_hit": 4864,
+   "cache_miss": 815,
+   "completion_tokens": 115,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00020584200000000003
+  },
+  {
+   "time_utc": "2026-11-22T14:24:16+00:00",
+   "prompt_tokens": 5866,
+   "cache_hit": 5632,
+   "cache_miss": 234,
+   "completion_tokens": 141,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000136596
+  },
+  {
+   "time_utc": "2026-11-22T14:24:17+00:00",
+   "prompt_tokens": 6025,
+   "cache_hit": 5888,
+   "cache_miss": 137,
+   "completion_tokens": 32,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.7414e-05
+  }
+ ],
+ "error": null
+}

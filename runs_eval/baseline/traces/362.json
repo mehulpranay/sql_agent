@@ -1,0 +1,71 @@
+{
+ "idx": 362,
+ "question": "What are the details for the paragraph that includes the text 'Korea'?",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for paragraph details where text includes 'Korea'. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The Paragraphs table has Paragraph_ID, Paragraph_Text, Other_Details, Document_ID. \"Details\" likely means all columns of the paragraph. Let me query the Paragraphs table where Paragraph_Text includes 'Korea'.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT * FROM Paragraphs WHERE Paragraph_Text LIKE '%Korea%'"
+   },
+   "observation": "[(7, 2394, 'Korea', None), (510442723, 2394, 'Korea', None)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the paragraph details for paragraphs containing 'Korea'.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T13:50:36+00:00",
+   "prompt_tokens": 4838,
+   "cache_hit": 4608,
+   "cache_miss": 230,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.732399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T13:50:37+00:00",
+   "prompt_tokens": 5309,
+   "cache_hit": 4864,
+   "cache_miss": 445,
+   "completion_tokens": 98,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000140142
+  },
+  {
+   "time_utc": "2026-11-22T13:50:38+00:00",
+   "prompt_tokens": 5447,
+   "cache_hit": 5248,
+   "cache_miss": 199,
+   "completion_tokens": 34,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.5994e-05
+  }
+ ],
+ "error": null
+}

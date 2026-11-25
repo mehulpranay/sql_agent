@@ -1,0 +1,73 @@
+{
+ "idx": 929,
+ "question": "Give me the id, role and email of the professionals who did not perform any treatment on dogs.",
+ "gold_sql": "SELECT professional_id ,  role_code ,  email_address FROM Professionals EXCEPT SELECT T1.professional_id ,  T1.role_code ,  T1.email_address FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for professional id, role, email, and treatment. Let me search for these.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "professional id",
+     "professional role",
+     "professional email",
+     "treatment"
+    ]
+   },
+   "observation": "{'professional id': [{'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]'}, {'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\"}, {'column': 'role_code', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Employee', 'Veterenarian']\"}], 'professional role': [{'column': 'role_code', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Employee', 'Veterenarian']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]'}, {'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\"}], 'professional email': [{'column': 'email_address', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['deanna.schuster@example.com', 'lucile.shanahan@example.org', 'uboehm@example.org']\"}, {'column': 'email_address', 'format': 'text', 'table': 'Owners', 'statistics': \"e.g: ['lynn81@example.org', 'ykris@example.com', 'hudson.favian@example.com']\"}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\"}], 'treatment': [{'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\"}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\"}, {'column': 'treatment_type_description', 'format': 'text', 'table': 'Treatment_Types', 'statistics': \"e.g: ['Physical examination', 'Vaccination', 'Take for a Walk']\"}, {'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have all needed columns: Professionals.professional_id, Professionals.role_code, Professionals.email_address, and Treatments.professional_id. I need professionals who did NOT perform any treatment \u2014 use NOT IN or LEFT JOIN with NULL.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT professional_id, role_code, email_address FROM Professionals WHERE professional_id NOT IN (SELECT professional_id FROM Treatments WHERE professional_id IS NOT NULL)"
+   },
+   "observation": "[(1, 'Employee', 'deanna.schuster@example.com'), (2, 'Employee', 'lucile.shanahan@example.org'), (3, 'Employee', 'uboehm@example.org'), (11, 'Employee', 'west.eula@example.net'), (12, 'Veterenarian', 'marquardt.furman@example.org'), (13, 'Veterenarian', 'delphine29@example.com'), (15, 'Employee', 'jeichmann@example.com')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned professionals who did not perform any treatment.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T13:51:22+00:00",
+   "prompt_tokens": 4881,
+   "cache_hit": 4736,
+   "cache_miss": 145,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.915799999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T13:51:23+00:00",
+   "prompt_tokens": 5878,
+   "cache_hit": 4864,
+   "cache_miss": 1014,
+   "completion_tokens": 112,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000233892
+  },
+  {
+   "time_utc": "2026-11-22T13:51:24+00:00",
+   "prompt_tokens": 6116,
+   "cache_hit": 5888,
+   "cache_miss": 228,
+   "completion_tokens": 32,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.1064e-05
+  }
+ ],
+ "error": null
+}

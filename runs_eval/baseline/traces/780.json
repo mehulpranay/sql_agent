@@ -1,0 +1,71 @@
+{
+ "idx": 780,
+ "question": "What are the country codes of countries where people use languages other than English?",
+ "gold_sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE LANGUAGE != \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need country codes from countrylanguage where language is not English. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both columns are in countrylanguage table. I need CountryCode where Language != 'English'. The question asks for countries where people use languages other than English \u2014 meaning countries that have at least one non-English language. I'll use DISTINCT.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE Language <> 'English'"
+   },
+   "observation": "[('ABW',), ('AFG',), ('AGO',), ('ALB',), ('AND',), ('ANT',), ('ARE',), ('ARG',), ('ARM',), ('ASM',)]....223 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the country codes of countries that use languages other than English.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:26:17+00:00",
+   "prompt_tokens": 4811,
+   "cache_hit": 4608,
+   "cache_miss": 203,
+   "completion_tokens": 64,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.2674e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:26:18+00:00",
+   "prompt_tokens": 5299,
+   "cache_hit": 4864,
+   "cache_miss": 435,
+   "completion_tokens": 99,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013924199999999998
+  },
+  {
+   "time_utc": "2026-11-22T14:26:19+00:00",
+   "prompt_tokens": 5464,
+   "cache_hit": 5248,
+   "cache_miss": 216,
+   "completion_tokens": 36,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.9744e-05
+  }
+ ],
+ "error": null
+}

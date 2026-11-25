@@ -1,0 +1,98 @@
+{
+ "idx": 817,
+ "question": "What are the country codes of the different countries, and what are the languages spoken by the greatest percentage of people for each?",
+ "gold_sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need country codes from country table and the language spoken by the greatest percentage for each country. Let me find relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "percentage"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'percentage': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Code, countrylanguage.Language, countrylanguage.Percentage. To get the language with the greatest percentage per country, I'll use a correlated subquery or window function. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "country.Code"
+    ],
+    "end": [
+     "countrylanguage.Language",
+     "countrylanguage.Percentage"
+    ]
+   },
+   "observation": "[('country.Code', 'countrylanguage.Language', 'country.Code = countrylanguage.CountryCode <-> countrylanguage.Language'), ('country.Code', 'countrylanguage.Percentage', 'country.Code = countrylanguage.CountryCode <-> countrylanguage.Percentage')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I'll use a correlated subquery to get the max percentage language per country.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT c.Code, cl.Language, cl.Percentage FROM country c JOIN countrylanguage cl ON c.Code = cl.CountryCode WHERE cl.Percentage = (SELECT MAX(cl2.Percentage) FROM countrylanguage cl2 WHERE cl2.CountryCode = c.Code) ORDER BY c.Code"
+   },
+   "observation": "[('ABW', 'Papiamento', 76.7), ('AFG', 'Pashto', 52.4), ('AGO', 'Ovimbundu', 37.2), ('AIA', 'English', 0.0), ('ALB', 'Albaniana', 97.9), ('AND', 'Spanish', 44.6), ('ANT', 'Papiamento', 86.2), ('ARE', 'Arabic', 42.0), ('ARG', 'Spanish', 96.8), ('ARM', 'Armenian', 93.4)]....241 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "The query successfully returned the country codes and the language spoken by the greatest percentage of people for each country.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:27:00+00:00",
+   "prompt_tokens": 4821,
+   "cache_hit": 4608,
+   "cache_miss": 213,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.897399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:27:02+00:00",
+   "prompt_tokens": 5531,
+   "cache_hit": 4864,
+   "cache_miss": 667,
+   "completion_tokens": 114,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000183042
+  },
+  {
+   "time_utc": "2026-11-22T14:27:03+00:00",
+   "prompt_tokens": 5710,
+   "cache_hit": 5504,
+   "cache_miss": 206,
+   "completion_tokens": 111,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000114012
+  },
+  {
+   "time_utc": "2026-11-22T14:27:04+00:00",
+   "prompt_tokens": 5970,
+   "cache_hit": 5760,
+   "cache_miss": 210,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.278e-05
+  }
+ ],
+ "error": null
+}

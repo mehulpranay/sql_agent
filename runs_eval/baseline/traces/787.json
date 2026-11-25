@@ -1,0 +1,100 @@
+{
+ "idx": 787,
+ "question": "Return the different names of cities that are in Asia and for which Chinese is the official language.",
+ "gold_sql": "SELECT DISTINCT T3.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode JOIN city AS T3 ON T1.Code  =  T3.CountryCode WHERE T2.IsOfficial  =  'T' AND T2.Language  =  'Chinese' AND T1.Continent  =  \"Asia\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for city name, continent (Asia), and language (Chinese) with official status.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "city name",
+     "continent",
+     "language",
+     "official language"
+    ]
+   },
+   "observation": "{'city name': [{'column': 'Name', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabul', 'Qandahar', 'Herat']\"}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'ID', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [129, 1, 2]'}], 'continent': [{'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'official language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have all needed columns: city.Name, country.Continent, countrylanguage.Language, countrylanguage.IsOfficial. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "city.Name"
+    ],
+    "end": [
+     "country.Continent",
+     "countrylanguage.Language",
+     "countrylanguage.IsOfficial"
+    ]
+   },
+   "observation": "[('city.Name', 'country.Continent', 'city.Name <-> city.CountryCode = country.Code <-> country.Continent'), ('city.Name', 'countrylanguage.Language', 'city.Name <-> city.CountryCode = country.Code = countrylanguage.CountryCode <-> countrylanguage.Language'), ('city.Name', 'countrylanguage.IsOfficial', 'city.Name <-> city.CountryCode = country.Code = countrylanguage.CountryCode <-> countrylanguage.IsOfficial')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I have the join paths. Now I'll build the query joining city, country, and countrylanguage.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT city.Name FROM city JOIN country ON city.CountryCode = country.Code JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE country.Continent = 'Asia' AND countrylanguage.Language = 'Chinese' AND countrylanguage.IsOfficial = 'T'"
+   },
+   "observation": "[('Shanghai',), ('Peking',), ('Chongqing',), ('Tianjin',), ('Wuhan',), ('Harbin',), ('Shenyang',), ('Kanton [Guangzhou]',), ('Chengdu',), ('Nanking [Nanjing]',)]....359 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the distinct city names in Asia where Chinese is the official language.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:26:36+00:00",
+   "prompt_tokens": 4815,
+   "cache_hit": 4608,
+   "cache_miss": 207,
+   "completion_tokens": 73,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.8674e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:26:37+00:00",
+   "prompt_tokens": 5724,
+   "cache_hit": 4864,
+   "cache_miss": 860,
+   "completion_tokens": 105,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00020659200000000002
+  },
+  {
+   "time_utc": "2026-11-22T14:26:39+00:00",
+   "prompt_tokens": 5939,
+   "cache_hit": 5760,
+   "cache_miss": 179,
+   "completion_tokens": 113,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011193
+  },
+  {
+   "time_utc": "2026-11-22T14:26:39+00:00",
+   "prompt_tokens": 6138,
+   "cache_hit": 5888,
+   "cache_miss": 250,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7364e-05
+  }
+ ],
+ "error": null
+}

@@ -23,4 +23,4 @@ dev.json
 !demo_assets/databases/**/*.sqlite
 
 past_runs.txt
-runs_eval/
+runs_eval/scratch*/

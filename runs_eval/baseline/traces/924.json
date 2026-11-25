@@ -1,0 +1,96 @@
+{
+ "idx": 924,
+ "question": "Which dogs have not cost their owner more than 1000 for treatment? List the dog names.",
+ "gold_sql": "SELECT name FROM Dogs WHERE dog_id NOT IN( SELECT dog_id FROM Treatments GROUP BY dog_id HAVING sum(cost_of_treatment)  >  1000 )",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need dog names and treatment costs. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "dog name",
+     "treatment cost"
+    ]
+   },
+   "observation": "{'dog name': [{'column': 'name', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['Kacey', 'Hipolito', 'Mavis']\"}, {'column': 'dog_id', 'format': 'number', 'table': 'Dogs', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'breed_code', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['ESK', 'BUL', 'HUS']\"}, {'column': 'date_of_birth', 'format': 'time', 'table': 'Dogs', 'statistics': \"e.g: ['2012-01-27 05:11:53', '2013-02-13 05:15:21', '2008-05-19 15:54:49']\"}, {'column': 'breed_name', 'format': 'text', 'table': 'Breeds', 'statistics': \"e.g: ['Eskimo', 'Husky', 'Bulldog']\"}], 'treatment cost': [{'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]'}, {'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\"}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\"}, {'column': 'treatment_type_description', 'format': 'text', 'table': 'Treatment_Types', 'statistics': \"e.g: ['Physical examination', 'Vaccination', 'Take for a Walk']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Dogs.name and Treatments.cost_of_treatment are the relevant columns. The question asks for dogs whose total treatment cost does not exceed 1000. I need to sum costs per dog and filter. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Dogs.name"
+    ],
+    "end": [
+     "Treatments.cost_of_treatment"
+    ]
+   },
+   "observation": "[('Dogs.name', 'Treatments.cost_of_treatment', 'Dogs.name <-> Dogs.dog_id = Treatments.dog_id <-> Treatments.cost_of_treatment')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I have the join path. I'll sum treatment costs per dog and filter for total <= 1000. Note \"not cost more than 1000\" means total <= 1000.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Dogs.name FROM Dogs JOIN Treatments ON Dogs.dog_id = Treatments.dog_id GROUP BY Dogs.dog_id, Dogs.name HAVING SUM(Treatments.cost_of_treatment) <= 1000"
+   },
+   "observation": "[('Kacey',), ('Hipolito',), ('Houston',), ('Narciso',), ('Holden',), ('Jesus',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the dogs whose total treatment cost does not exceed 1000.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:27:41+00:00",
+   "prompt_tokens": 4881,
+   "cache_hit": 4736,
+   "cache_miss": 145,
+   "completion_tokens": 60,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.1958e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:27:42+00:00",
+   "prompt_tokens": 5447,
+   "cache_hit": 4864,
+   "cache_miss": 583,
+   "completion_tokens": 115,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000171042
+  },
+  {
+   "time_utc": "2026-11-22T14:27:43+00:00",
+   "prompt_tokens": 5613,
+   "cache_hit": 5376,
+   "cache_miss": 237,
+   "completion_tokens": 119,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000123078
+  },
+  {
+   "time_utc": "2026-11-22T14:27:44+00:00",
+   "prompt_tokens": 5776,
+   "cache_hit": 5632,
+   "cache_miss": 144,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.0695999999999996e-05
+  }
+ ],
+ "error": null
+}

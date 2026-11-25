@@ -1,0 +1,70 @@
+{
+ "idx": 16,
+ "question": "What is the average and the maximum capacity of all stadiums?",
+ "gold_sql": "SELECT avg(capacity) ,  max(capacity) FROM stadium",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for stadium capacity.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "stadium capacity"
+    ]
+   },
+   "observation": "[{'column': 'Capacity', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [10104, 11998, 2000]'}, {'column': 'Location', 'format': 'text', 'table': 'stadium', 'statistics': \"e.g: ['Raith Rovers', 'Ayr United', 'East Fife']\"}, {'column': 'Highest', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [4812, 2363, 1980]'}, {'column': 'Stadium_ID', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'Average', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [2106, 1477, 864]'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: stadium.Capacity is the column. I need AVG and MAX of Capacity.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(Capacity), MAX(Capacity) FROM stadium"
+   },
+   "observation": "[(10621.666666666666, 52500)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T13:50:05+00:00",
+   "prompt_tokens": 4829,
+   "cache_hit": 4608,
+   "cache_miss": 221,
+   "completion_tokens": 49,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.6374e-05
+  },
+  {
+   "time_utc": "2026-11-22T13:50:17+00:00",
+   "prompt_tokens": 5096,
+   "cache_hit": 4864,
+   "cache_miss": 232,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.839199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T13:50:17+00:00",
+   "prompt_tokens": 5186,
+   "cache_hit": 4992,
+   "cache_miss": 194,
+   "completion_tokens": 20,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.6076e-05
+  }
+ ],
+ "error": null
+}

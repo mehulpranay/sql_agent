@@ -1,0 +1,72 @@
+{
+ "idx": 312,
+ "question": "Return the id and type code of the template that is used for the greatest number of documents.",
+ "gold_sql": "SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for template id, template type code, and document count. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "template id",
+     "template type code",
+     "document id"
+    ]
+   },
+   "observation": "{'template id': [{'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]'}], 'template type code': [{'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\"}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Description', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['Presentation', 'CV', 'Advertisement']\"}, {'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}], 'document id': [{'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]'}, {'column': 'Document_Name', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['Introduction of OS', 'Understanding DB', 'Summer Show']\"}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need Templates.Template_ID, Templates.Template_Type_Code, and Documents.Template_ID to count documents per template. The join is Documents.Template_ID = Templates.Template_ID.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Templates.Template_ID, Templates.Template_Type_Code FROM Templates JOIN Documents ON Documents.Template_ID = Templates.Template_ID GROUP BY Templates.Template_ID, Templates.Template_Type_Code ORDER BY COUNT(Documents.Document_ID) DESC LIMIT 1"
+   },
+   "observation": "[(11, 'BK')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the template with the greatest number of documents: Template_ID 11, type code 'BK'.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:21:29+00:00",
+   "prompt_tokens": 4841,
+   "cache_hit": 4608,
+   "cache_miss": 233,
+   "completion_tokens": 74,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.317399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:21:31+00:00",
+   "prompt_tokens": 5528,
+   "cache_hit": 4864,
+   "cache_miss": 664,
+   "completion_tokens": 131,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00019279199999999998
+  },
+  {
+   "time_utc": "2026-11-22T14:21:31+00:00",
+   "prompt_tokens": 5678,
+   "cache_hit": 5504,
+   "cache_miss": 174,
+   "completion_tokens": 43,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.8412e-05
+  }
+ ],
+ "error": null
+}

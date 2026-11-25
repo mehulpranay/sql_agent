@@ -1,0 +1,341 @@
+====================================================================================================
+[90] car_1   (60 database files)
+  gold: SELECT T1.ContId , T1.Continent , count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId = T2.Continent GROUP BY T1.ContId;
+  pred: SELECT continents.ContId, continents.Continent, COUNT(countries.CountryId) FROM continents LEFT JOIN countries ON continents.ContId = countries.Continent GROUP BY continents.ContId, continents.Continent
+  original: gold 5 rows, pred 5 rows
+  fails on 52 of 60 database files: car_1v5080.sqlite, car_1v5081.sqlite, car_1v50811.sqlite, car_1v50812.sqlite, car_1v50813.sqlite, car_1v508141.sqlite ...
+  -- car_1v5080.sqlite
+     gold 53 rows x 3 cols, pred 202 rows x 3 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        (-9749566140, 'efwaG8 ln(YTdV4V mz2Wk8O', 0)  x1
+        (-9192287812, 'rvjnoLdpZVOCY43XghRK11(73', 0)  x1
+        (-9021070093, '4ElWlX', 0)  x1
+        (-8928258269, '3501', 0)  x1
+        (-7553550186, 'Cd6c2XAU00vHQ54S12WFcbHZvfc', 0)  x1
+  -- car_1v5081.sqlite
+     gold 47 rows x 3 cols, pred 56 rows x 3 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        (-5897431515, '1969', 0)  x1
+        (3, '0', 0)  x1
+        (5, 'ixmR', 0)  x1
+        (9, '3', 0)  x1
+        (1973, '000', 0)  x1
+====================================================================================================
+[138] car_1   (60 database files)
+  gold: SELECT avg(T2.edispl) FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId = T2.Id WHERE T1.Model = 'volvo';
+  pred: SELECT AVG(cars_data.Edispl) FROM cars_data JOIN car_names ON cars_data.Id = car_names.MakeId JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id WHERE car_makers.Maker = 'volvo'
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 18 of 60 database files: car_1v50811.sqlite, car_1v50812.sqlite, car_1v50813.sqlite, car_1v508157.sqlite, car_1v50818.sqlite, car_1v50819.sqlite ...
+  -- car_1v50811.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ + NULL
+     only in gold (x = how many more times):
+        (None,)  x1
+     only in pred:
+        (436889768.3333333,)  x1
+  -- car_1v50812.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (2116839160.0,)  x1
+     only in pred:
+        (1742199249.0,)  x1
+====================================================================================================
+[153] car_1   (60 database files)
+  gold: SELECT DISTINCT T1.Year FROM CARS_DATA AS T1 WHERE T1.Weight > 3000 AND T1.weight < 4000;
+  pred: SELECT DISTINCT Year FROM cars_data WHERE Weight >= 3000 AND Weight <= 4000
+  original: gold 13 rows, pred 13 rows
+  fails on 50 of 60 database files: car_1v5080.sqlite, car_1v5081.sqlite, car_1v50811.sqlite, car_1v50812.sqlite, car_1v508141.sqlite, car_1v508157.sqlite ...
+  -- car_1v5080.sqlite
+     gold 13 rows x 1 cols, pred 14 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        (1970,)  x1
+  -- car_1v5081.sqlite
+     gold 5 rows x 1 cols, pred 6 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        (6,)  x1
+====================================================================================================
+[178] car_1   (60 database files)
+  gold: SELECT T1.countryId , T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId = T2.Country GROUP BY T1.countryId HAVING count(*) > 3 UNION SELECT T1.countryId , T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId = T2.Country JOIN MODEL_LIST AS T3 ON T2.Id = T3.Maker WHERE T3.Model = 'fiat';
+  pred: SELECT countries.CountryId, countries.CountryName FROM countries JOIN car_makers ON countries.CountryId = car_makers.Country GROUP BY countries.CountryId, countries.CountryName HAVING COUNT(car_makers.Id) > 3 OR SUM(CASE WHEN car_makers.Maker = 'fiat' THEN 1 ELSE 0 END) > 0
+  original: gold 4 rows, pred 4 rows
+  fails on 20 of 60 database files: car_1v5080.sqlite, car_1v508171.sqlite, car_1v50818.sqlite, car_1v5082.sqlite, car_1v50826.sqlite, car_1v508260.sqlite ...
+  -- car_1v5080.sqlite
+     gold 8 rows x 2 cols, pred 9 rows x 2 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        (1969, 'france')  x1
+  -- car_1v508171.sqlite
+     gold 2 rows x 2 cols, pred 1 rows x 2 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (11, '19.0')  x1
+     only in pred:
+====================================================================================================
+[486] wta_1   (33 database files)
+  gold: SELECT count(DISTINCT winner_name) FROM matches WHERE tourney_name = 'WTA Championships' AND winner_hand = 'L'
+  pred: SELECT COUNT(DISTINCT winner_id) FROM matches WHERE tourney_name = 'WTA Championships' AND winner_hand = 'L'
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 2 of 33 database files: wta_1v5085.sqlite, wta_1v515nightpatch6.sqlite
+  -- wta_1v5085.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (6,)  x1
+     only in pred:
+        (7,)  x1
+  -- wta_1v515nightpatch6.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (16,)  x1
+     only in pred:
+        (17,)  x1
+====================================================================================================
+[505] battle_death   (28 database files)
+  gold: SELECT name , RESULT , bulgarian_commander FROM battle EXCEPT SELECT T1.name , T1.result , T1.bulgarian_commander FROM battle AS T1 JOIN ship AS T2 ON T1.id = T2.lost_in_battle WHERE T2.location = 'English Channel'
+  pred: SELECT name, result, bulgarian_commander FROM battle WHERE id NOT IN (SELECT lost_in_battle FROM ship WHERE location = 'English Channel' AND lost_in_battle IS NOT NULL)
+  original: gold 3 rows, pred 3 rows
+  fails on 17 of 28 database files: battle_deathv5083735.sqlite, battle_deathv5087.sqlite, battle_deathv515nightpatch1.sqlite, battle_deathv515nightpatch2.sqlite, battle_deathv515nightpatch3.sqlite, battle_deathv515nightpatch350.sqlite ...
+  -- battle_deathv5083735.sqlite
+     gold 217 rows x 3 cols, pred 225 rows x 3 cols
+     hint: duplicates_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Battle of Adrianople', 'Bulgarian victory', 'Kaloyan')  x1
+        ('Battle of Messinopolis', 'Brig', 'Kaloyan')  x1
+        ('Battle of Serres', 'Bulgarian victory', 'Kaloyan')  x1
+        ('Battle of Serres', 't', 'Kaloyan')  x1
+        ('Battle of Messinopolis', 'Two Year Truce', '%East%')  x1
+  -- battle_deathv5087.sqlite
+     gold 162 rows x 3 cols, pred 164 rows x 3 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('%East%', 'Bulgarian victory', '9')  x1
+        ('Battle of Boruy', 'Bulgarian victory', 'Boril')  x1
+====================================================================================================
+[549] student_transcripts_tracking   (55 database files)
+  gold: SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id = T4.student_id
+  pred: SELECT Students.last_name FROM Students JOIN Addresses ON Students.current_address_id = Addresses.address_id LEFT JOIN Student_Enrolment ON Students.student_id = Student_Enrolment.student_id WHERE Addresses.state_province_county = 'NorthCarolina' AND Student_Enrolment.degree_program_id IS NULL
+  original: gold 2 rows, pred 2 rows
+  fails on 23 of 55 database files: student_transcripts_trackingv50817.sqlite, student_transcripts_trackingv50821.sqlite, student_transcripts_trackingv508216.sqlite, student_transcripts_trackingv50824.sqlite, student_transcripts_trackingv50827.sqlite, student_transcripts_trackingv5083735.sqlite ...
+  -- student_transcripts_trackingv50817.sqlite
+     gold 0 rows x - cols, pred 2 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Anna',)  x1
+        ('1',)  x1
+  -- student_transcripts_trackingv50821.sqlite
+     gold 13 rows x 1 cols, pred 17 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Ward',)  x2
+        ('8',)  x1
+        ('2',)  x1
+====================================================================================================
+[550] student_transcripts_tracking   (55 database files)
+  gold: SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id = T4.student_id
+  pred: SELECT Students.last_name FROM Students JOIN Addresses ON Students.current_address_id = Addresses.address_id WHERE Addresses.state_province_county = 'NorthCarolina' AND Students.student_id NOT IN (SELECT student_id FROM Student_Enrolment WHERE degree_program_id IS NOT NULL)
+  original: gold 2 rows, pred 2 rows
+  fails on 23 of 55 database files: student_transcripts_trackingv50817.sqlite, student_transcripts_trackingv50821.sqlite, student_transcripts_trackingv508216.sqlite, student_transcripts_trackingv50824.sqlite, student_transcripts_trackingv50827.sqlite, student_transcripts_trackingv5083735.sqlite ...
+  -- student_transcripts_trackingv50817.sqlite
+     gold 0 rows x - cols, pred 2 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Anna',)  x1
+        ('1',)  x1
+  -- student_transcripts_trackingv50821.sqlite
+     gold 13 rows x 1 cols, pred 17 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Ward',)  x2
+        ('8',)  x1
+        ('2',)  x1
+====================================================================================================
+[744] world_1   (46 database files)
+  gold: SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "Dutch")
+  pred: SELECT COUNT(*) FROM (SELECT CountryCode FROM countrylanguage WHERE Language IN ('English', 'Dutch') GROUP BY CountryCode HAVING COUNT(DISTINCT Language) = 2)
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 14 of 46 database files: world_1v5081.sqlite, world_1v50811.sqlite, world_1v50813.sqlite, world_1v50816.sqlite, world_1v5082.sqlite, world_1v50824.sqlite ...
+  -- world_1v5081.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (4,)  x1
+     only in pred:
+        (2,)  x1
+  -- world_1v50811.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (6,)  x1
+     only in pred:
+        (5,)  x1
+====================================================================================================
+[745] world_1   (46 database files)
+  gold: SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "Dutch")
+  pred: SELECT COUNT(*) FROM (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' INTERSECT SELECT CountryCode FROM countrylanguage WHERE Language = 'Dutch')
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 14 of 46 database files: world_1v5081.sqlite, world_1v50811.sqlite, world_1v50813.sqlite, world_1v50816.sqlite, world_1v5082.sqlite, world_1v50824.sqlite ...
+  -- world_1v5081.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (4,)  x1
+     only in pred:
+        (2,)  x1
+  -- world_1v50811.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (6,)  x1
+     only in pred:
+        (5,)  x1
+====================================================================================================
+[764] world_1   (46 database files)
+  gold: SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English" AND T2.IsOfficial = "T")
+  pred: SELECT AVG(LifeExpectancy) FROM country WHERE LifeExpectancy IS NOT NULL AND Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 9 of 46 database files: world_1v50816.sqlite, world_1v50830.sqlite, world_1v5087.sqlite, world_1v50873.sqlite, world_1v515nightpatch0.sqlite, world_1v515nightpatch352.sqlite ...
+  -- world_1v50816.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (31606.90900321543,)  x1
+     only in pred:
+        (31473.299524564183,)  x1
+  -- world_1v50830.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (35159.97688888889,)  x1
+     only in pred:
+        (34962.71206896552,)  x1
+====================================================================================================
+[765] world_1   (46 database files)
+  gold: SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English" AND T2.IsOfficial = "T")
+  pred: SELECT AVG(LifeExpectancy) FROM country WHERE LifeExpectancy IS NOT NULL AND Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 9 of 46 database files: world_1v50816.sqlite, world_1v50830.sqlite, world_1v5087.sqlite, world_1v50873.sqlite, world_1v515nightpatch0.sqlite, world_1v515nightpatch352.sqlite ...
+  -- world_1v50816.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (31606.90900321543,)  x1
+     only in pred:
+        (31473.299524564183,)  x1
+  -- world_1v50830.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (35159.97688888889,)  x1
+     only in pred:
+        (34962.71206896552,)  x1
+====================================================================================================
+[766] world_1   (46 database files)
+  gold: SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English")
+  pred: SELECT SUM(country.Population) FROM country WHERE country.Code NOT IN (SELECT countrylanguage.CountryCode FROM countrylanguage WHERE countrylanguage.Language = 'English')
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 39 of 46 database files: world_1v5080.sqlite, world_1v5081.sqlite, world_1v50811.sqlite, world_1v50813.sqlite, world_1v50816.sqlite, world_1v5082.sqlite ...
+  -- world_1v5080.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (268945194457,)  x1
+     only in pred:
+        (273514308785,)  x1
+  -- world_1v5081.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (148144214884,)  x1
+     only in pred:
+        (162526989983,)  x1
+====================================================================================================
+[767] world_1   (46 database files)
+  gold: SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = "English")
+  pred: SELECT SUM(country.Population) FROM country WHERE country.Code NOT IN (SELECT countrylanguage.CountryCode FROM countrylanguage WHERE countrylanguage.Language = 'English')
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 39 of 46 database files: world_1v5080.sqlite, world_1v5081.sqlite, world_1v50811.sqlite, world_1v50813.sqlite, world_1v50816.sqlite, world_1v5082.sqlite ...
+  -- world_1v5080.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (268945194457,)  x1
+     only in pred:
+        (273514308785,)  x1
+  -- world_1v5081.sqlite
+     gold 1 rows x 1 cols, pred 1 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+        (148144214884,)  x1
+     only in pred:
+        (162526989983,)  x1
+====================================================================================================
+[901] network_1   (29 database files)
+  gold: SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id = T2.id
+  pred: SELECT name FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend) AND ID IN (SELECT liked_id FROM Likes)
+  original: gold 8 rows, pred 8 rows
+  fails on 26 of 29 database files: network_1v5080.sqlite, network_1v5081.sqlite, network_1v50810.sqlite, network_1v5082.sqlite, network_1v5083.sqlite, network_1v5083735.sqlite ...
+  -- network_1v5080.sqlite
+     gold 80 rows x 1 cols, pred 157 rows x 1 cols
+     hint: duplicates_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Gabriel',)  x3
+        ('Jordan',)  x3
+        ('',)  x3
+        ('9',)  x5
+        ('4',)  x2
+  -- network_1v5081.sqlite
+     gold 35 rows x 1 cols, pred 64 rows x 1 cols
+     hint: duplicates_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Gabriel',)  x2
+        ('1',)  x2
+        ('0',)  x2
+        ('3',)  x3
+        ('5',)  x1
+====================================================================================================
+[1032] real_estate_properties   (32 database files)
+  gold: SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code = T2.property_type_code GROUP BY T1.property_type_code
+  pred: SELECT DISTINCT Ref_Property_Types.property_type_description FROM Properties JOIN Ref_Property_Types ON Properties.property_type_code = Ref_Property_Types.property_type_code
+  original: gold 5 rows, pred 5 rows
+  fails on 31 of 32 database files: real_estate_propertiesv5080.sqlite, real_estate_propertiesv5081.sqlite, real_estate_propertiesv50810.sqlite, real_estate_propertiesv50814.sqlite, real_estate_propertiesv50817.sqlite, real_estate_propertiesv5082.sqlite ...
+  -- real_estate_propertiesv5080.sqlite
+     gold 66 rows x 1 cols, pred 34 rows x 1 cols
+     hint: duplicates_differ
+     only in gold (x = how many more times):
+        ('House, Bungalow, etc.',)  x5
+        ('0',)  x4
+        ('2',)  x5
+        ('Other, to be determined.',)  x9
+        ('Apartment',)  x4
+     only in pred:
+  -- real_estate_propertiesv5081.sqlite
+     gold 257 rows x 1 cols, pred 90 rows x 1 cols
+     hint: duplicates_differ
+     only in gold (x = how many more times):
+        ('Field, Meadow.',)  x31
+        ('1',)  x23
+        ('2',)  x18
+        ('Field, Meadow',)  x6
+        ('Shop, Retail Outlet.',)  x17
+     only in pred:
+====================================================================================================
+hints: values_differ 12, duplicates_differ 3, values_differ + NULL 1

@@ -1,0 +1,118 @@
+{
+ "idx": 535,
+ "question": "Who is enrolled in a Bachelor degree program? List the first name, middle name, last name.",
+ "gold_sql": "SELECT DISTINCT T1.first_name ,  T1.middle_name ,  T1.last_name FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id JOIN Degree_Programs AS T3 ON T2.degree_program_id  =  T3.degree_program_id WHERE T3.degree_summary_name  =  'Bachelor'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for student names and degree program name/level. Let me search.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student first name",
+     "student middle name",
+     "student last name",
+     "degree program name"
+    ]
+   },
+   "observation": "{'student first name': [{'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}], 'student middle name': [{'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}], 'student last name': [{'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}], 'degree program name': [{'column': 'degree_program_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'degree_summary_name', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['Master', 'Bachelor', 'PHD']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []'}, {'column': 'degree_summary_description', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['architecto', 'cumque', 'placeat']\"}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns: Students.first_name, Students.middle_name, Students.last_name, Degree_Programs.degree_summary_name. Need join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Students.first_name"
+    ],
+    "end": [
+     "Degree_Programs.degree_summary_name"
+    ]
+   },
+   "observation": "[('Students.first_name', 'Degree_Programs.degree_summary_name', 'Students.first_name <-> Students.student_id = Student_Enrolment.student_id <-> Student_Enrolment.degree_program_id = Degree_Programs.degree_program_id <-> Degree_Programs.degree_summary_name')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Students.first_name, Students.middle_name, Students.last_name FROM Students JOIN Student_Enrolment ON Students.student_id = Student_Enrolment.student_id JOIN Degree_Programs ON Student_Enrolment.degree_program_id = Degree_Programs.degree_program_id WHERE Degree_Programs.degree_summary_name = 'Bachelor'"
+   },
+   "observation": "[('Reva', 'Golda', 'Osinski'), ('Frida', 'Aisha', 'Huel'), ('Reva', 'Golda', 'Osinski'), ('Jarvis', 'Aaliyah', 'Carroll'), ('Frida', 'Aisha', 'Huel'), ('Jarvis', 'Aaliyah', 'Carroll'), ('Milton', 'Vaughn', 'Christiansen'), ('Stanford', 'Mona', 'Rogahn')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned students enrolled in a Bachelor degree program. There are duplicates due to multiple enrollments, but the question asks who is enrolled, so I'll return distinct results.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Students.first_name, Students.middle_name, Students.last_name FROM Students JOIN Student_Enrolment ON Students.student_id = Student_Enrolment.student_id JOIN Degree_Programs ON Student_Enrolment.degree_program_id = Degree_Programs.degree_program_id WHERE Degree_Programs.degree_summary_name = 'Bachelor'"
+   },
+   "observation": "[('Reva', 'Golda', 'Osinski'), ('Frida', 'Aisha', 'Huel'), ('Jarvis', 'Aaliyah', 'Carroll'), ('Milton', 'Vaughn', 'Christiansen'), ('Stanford', 'Mona', 'Rogahn')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 4,
+   "thought": "",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-22T14:23:59+00:00",
+   "prompt_tokens": 4999,
+   "cache_hit": 4736,
+   "cache_miss": 263,
+   "completion_tokens": 76,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.925799999999999e-05
+  },
+  {
+   "time_utc": "2026-11-22T14:24:00+00:00",
+   "prompt_tokens": 5937,
+   "cache_hit": 4992,
+   "cache_miss": 945,
+   "completion_tokens": 97,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000214926
+  },
+  {
+   "time_utc": "2026-11-22T14:24:01+00:00",
+   "prompt_tokens": 6112,
+   "cache_hit": 5888,
+   "cache_miss": 224,
+   "completion_tokens": 108,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011606399999999999
+  },
+  {
+   "time_utc": "2026-11-22T14:24:03+00:00",
+   "prompt_tokens": 6335,
+   "cache_hit": 6144,
+   "cache_miss": 191,
+   "completion_tokens": 146,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013468199999999998
+  },
+  {
+   "time_utc": "2026-11-22T14:24:03+00:00",
+   "prompt_tokens": 6558,
+   "cache_hit": 6400,
+   "cache_miss": 158,
+   "completion_tokens": 20,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.49e-05
+  }
+ ],
+ "error": null
+}
