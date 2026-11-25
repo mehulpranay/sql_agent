@@ -32,6 +32,8 @@ from datasets import load_dataset
 from sentence_transformers import SentenceTransformer
 from sklearn.preprocessing import normalize
 
+from schema_profile import compute_profile, build_schema_v2   # v2: row/distinct/null counts + annotated ForeignKeys
+
 # DeepSeek has no embeddings endpoint, so column embeddings are computed locally.
 # runtime_tools.py MUST use the same model, otherwise query vectors and stored vectors
 # live in different spaces.
@@ -333,8 +335,9 @@ def main():
 
         col_dicts = parse_schema(db_id)
         col_dicts = compute_statistics(col_dicts, db_id, db_base_path = DB_BASE_PATH)
+        col_dicts = compute_profile(col_dicts, db_id, DB_BASE_PATH)
         embeddings = compute_embeddings(col_dicts)
-        schema = build_schema(col_dicts)
+        schema = build_schema_v2(col_dicts)   # v1 used build_schema(col_dicts)
 
         schema_lookup[db_id]['embeddings'] = embeddings
         schema_lookup[db_id]['col_dicts'] = col_dicts

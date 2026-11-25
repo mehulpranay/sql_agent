@@ -48,7 +48,7 @@ def search_column(query, col_dicts, embeddings, topk=5):
     Queries are embedded by embedder.encode (the same model preprocessing.py used).
 
     Returns: dict {query_term: [result, ...]} for several terms, or the list directly if
-    there is a single term. Each result is {'column', 'format', 'table', 'statistics'}.
+    there is a single term. Each result is {'column', 'format', 'table', 'statistics'} plus 'profile' (v2 pickles).
     """
 
     if not query:
@@ -89,12 +89,15 @@ def search_column(query, col_dicts, embeddings, topk=5):
             if len(str(stats)) > 200:
                 stats = str(stats)[:200] + f"...(Omit {len(str(stats))-200} chars)"
 
-            format_results.append({
+            entry = {
                 'column': col['column_name'],
                 'format': col['column_type'],
                 'table': col['table_name'],
                 'statistics': stats
-            })
+            }
+            if 'profile' in col:            # v2 pickles: primary key / unique / row and distinct counts
+                entry['profile'] = col['profile']
+            format_results.append(entry)
 
         results[q] = format_results
 
