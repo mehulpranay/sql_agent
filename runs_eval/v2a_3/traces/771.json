@@ -1,0 +1,72 @@
+{
+ "idx": 771,
+ "question": "For the countries founded before 1930, what is the total number of distinct official languages?",
+ "gold_sql": "SELECT count(DISTINCT T2.Language) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE  IndepYear  <  1930 AND T2.IsOfficial  =  \"T\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for country founding/independence year and official language. Let me search.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country independence year",
+     "official language",
+     "country code"
+    ]
+   },
+   "observation": "{'country independence year': [{'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}], 'official language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}], 'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns: country.IndepYear, countrylanguage.Language, countrylanguage.IsOfficial. Join via country.Code = countrylanguage.CountryCode. Count distinct official languages for countries with IndepYear < 1930.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(DISTINCT countrylanguage.Language) FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE country.IndepYear < 1930 AND countrylanguage.IsOfficial = 'T'"
+   },
+   "observation": "[(40,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 40 distinct official languages for countries founded before 1930.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:29:02+00:00",
+   "prompt_tokens": 5009,
+   "cache_hit": 4864,
+   "cache_miss": 145,
+   "completion_tokens": 68,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7142e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:29:03+00:00",
+   "prompt_tokens": 5721,
+   "cache_hit": 4992,
+   "cache_miss": 729,
+   "completion_tokens": 124,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000198726
+  },
+  {
+   "time_utc": "2026-11-27T16:29:04+00:00",
+   "prompt_tokens": 5861,
+   "cache_hit": 5632,
+   "cache_miss": 229,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.3446e-05
+  }
+ ],
+ "error": null
+}

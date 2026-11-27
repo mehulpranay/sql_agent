@@ -1,0 +1,72 @@
+{
+ "idx": 749,
+ "question": "Give the names of countries with English and French as official languages.",
+ "gold_sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\" AND T2.IsOfficial  =  \"T\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find countries that have both English and French as official languages. This requires the countrylanguage table with Language and IsOfficial columns, joined to country for names.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country name",
+     "language",
+     "official language"
+    ]
+   },
+   "observation": "{'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'official language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: country.Name. Filter: countrylanguage.Language in ('English','French') with IsOfficial='T', requiring both languages per country. I'll use GROUP BY with HAVING COUNT(DISTINCT Language)=2.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT country.Name FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE countrylanguage.Language IN ('English', 'French') AND countrylanguage.IsOfficial = 'T' GROUP BY country.Name HAVING COUNT(DISTINCT countrylanguage.Language) = 2"
+   },
+   "observation": "[('Canada',), ('Seychelles',), ('Vanuatu',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the countries with both English and French as official languages.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:04:47+00:00",
+   "prompt_tokens": 5003,
+   "cache_hit": 4736,
+   "cache_miss": 267,
+   "completion_tokens": 82,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000103458
+  },
+  {
+   "time_utc": "2026-11-27T16:04:48+00:00",
+   "prompt_tokens": 5720,
+   "cache_hit": 4992,
+   "cache_miss": 728,
+   "completion_tokens": 142,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000209376
+  },
+  {
+   "time_utc": "2026-11-27T16:04:50+00:00",
+   "prompt_tokens": 5891,
+   "cache_hit": 5632,
+   "cache_miss": 259,
+   "completion_tokens": 35,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.674600000000001e-05
+  }
+ ],
+ "error": null
+}

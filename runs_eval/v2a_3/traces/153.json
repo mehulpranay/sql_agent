@@ -1,0 +1,71 @@
+{
+ "idx": 153,
+ "question": "In which years cars were produced weighing no less than 3000 and no more than 4000?",
+ "gold_sql": "SELECT DISTINCT T1.Year FROM CARS_DATA AS T1 WHERE T1.Weight  >  3000 AND T1.weight  <  4000;",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the year column and the weight column in cars_data.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "year",
+     "weight"
+    ]
+   },
+   "observation": "{'year': [{'column': 'Year', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [1970, 1971, 1972]'}, {'column': 'Country', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['1', '2', '3']\"}, {'column': 'Maker', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['amc', 'volkswagen', 'bmw']\"}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]'}, {'column': 'CountryName', 'format': 'text', 'table': 'countries', 'statistics': \"e.g: ['usa', 'germany', 'france']\"}], 'weight': [{'column': 'Weight', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [3504, 3693, 3436]'}, {'column': 'Horsepower', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['130', '165', '150']\"}, {'column': 'MPG', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['18', '15', '16']\"}, {'column': 'Maker', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['amc', 'volkswagen', 'bmw']\"}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both Year and Weight are in cars_data. Columns to select: Year only. Filter: Weight between 3000 and 4000.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Year FROM cars_data WHERE Weight >= 3000 AND Weight <= 4000 AND Year IS NOT NULL ORDER BY Year"
+   },
+   "observation": "[(1970,), (1971,), (1972,), (1973,), (1974,), (1975,), (1976,), (1977,), (1978,), (1979,)]....13 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the years. The result is complete.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:23:01+00:00",
+   "prompt_tokens": 5046,
+   "cache_hit": 4864,
+   "cache_miss": 182,
+   "completion_tokens": 58,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.6692e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:23:02+00:00",
+   "prompt_tokens": 5526,
+   "cache_hit": 4992,
+   "cache_miss": 534,
+   "completion_tokens": 92,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00015027599999999997
+  },
+  {
+   "time_utc": "2026-11-27T16:23:03+00:00",
+   "prompt_tokens": 5689,
+   "cache_hit": 5504,
+   "cache_miss": 185,
+   "completion_tokens": 32,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.346200000000001e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 764,
+ "question": "What is average life expectancy in the countries where English is not the official language?",
+ "gold_sql": "SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for life expectancy, official language, and language name.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "life expectancy",
+     "official language",
+     "language name"
+    ]
+   },
+   "observation": "{'life expectancy': [{'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}, {'column': 'HeadOfState', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Beatrix', 'Mohammad Omar', 'Jos\u00e9 Eduardo dos Santos']\"}], 'official language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}], 'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have country.LifeExpectancy, countrylanguage.Language, countrylanguage.IsOfficial. The question asks for average life expectancy in countries where English is NOT the official language. I need to exclude countries that have English as an official language. Join path: country.Code = countrylanguage.CountryCode.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(LifeExpectancy) FROM country WHERE LifeExpectancy IS NOT NULL AND Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')"
+   },
+   "observation": "[(65.4827027027027,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the average life expectancy for countries where English is not the official language.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:05:10+00:00",
+   "prompt_tokens": 5006,
+   "cache_hit": 4736,
+   "cache_miss": 270,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.3708e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:05:12+00:00",
+   "prompt_tokens": 5722,
+   "cache_hit": 4992,
+   "cache_miss": 730,
+   "completion_tokens": 138,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000207276
+  },
+  {
+   "time_utc": "2026-11-27T16:05:13+00:00",
+   "prompt_tokens": 5882,
+   "cache_hit": 5632,
+   "cache_miss": 250,
+   "completion_tokens": 38,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7196e-05
+  }
+ ],
+ "error": null
+}

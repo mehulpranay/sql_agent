@@ -1,0 +1,93 @@
+{
+ "idx": 361,
+ "question": "Show paragraph details for paragraph with text 'Korea'.",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for paragraph details where paragraph text is 'Korea'. I need to find the paragraph text column and understand what \"details\" means (all columns of Paragraphs). Let me search for the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The Paragraphs table has columns: Paragraph_ID, Document_ID, Paragraph_Text, Other_Details. \"Paragraph details\" means all columns of the Paragraphs table. Let me verify the exact value 'Korea' exists.",
+   "tool": "search_value",
+   "args": {
+    "query": "Korea",
+    "table": "Paragraphs",
+    "column": "Paragraph_Text"
+   },
+   "observation": "[{'contents': 'Korea', 'table': 'Paragraphs', 'column': 'Paragraph_Text'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The value 'Korea' exists exactly. Columns to select: all Paragraphs columns (Paragraph_ID, Document_ID, Paragraph_Text, Other_Details) since \"paragraph details\" means the full paragraph record.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Paragraph_ID, Document_ID, Paragraph_Text, Other_Details FROM Paragraphs WHERE Paragraph_Text = 'Korea'"
+   },
+   "observation": "[(7, 2394, 'Korea', None), (510442723, 2394, 'Korea', None)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the paragraph details for paragraphs with text 'Korea'. This matches the question's request for paragraph details.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:12:04+00:00",
+   "prompt_tokens": 5027,
+   "cache_hit": 4864,
+   "cache_miss": 163,
+   "completion_tokens": 89,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.244200000000001e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:12:05+00:00",
+   "prompt_tokens": 5522,
+   "cache_hit": 5376,
+   "cache_miss": 146,
+   "completion_tokens": 120,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000110028
+  },
+  {
+   "time_utc": "2026-11-27T16:12:06+00:00",
+   "prompt_tokens": 5677,
+   "cache_hit": 5504,
+   "cache_miss": 173,
+   "completion_tokens": 106,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000106062
+  },
+  {
+   "time_utc": "2026-11-27T16:12:07+00:00",
+   "prompt_tokens": 5823,
+   "cache_hit": 5632,
+   "cache_miss": 191,
+   "completion_tokens": 45,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.254599999999999e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 777,
+ "question": "What are the Asian countries which have a population larger than that of any country in Africa?",
+ "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT min(population) FROM country WHERE Continent  =  \"Africa\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: This is a comparison query. I need country name, continent, and population columns. Let me search for them.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country name",
+     "continent",
+     "population"
+    ]
+   },
+   "observation": "{'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}], 'continent': [{'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}], 'population': [{'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All columns are in the country table: Name, Continent, Population. Columns to select: Name only. Filter: Continent = 'Asia' AND Population > (max population of any African country).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Name FROM country WHERE Continent = 'Asia' AND Population > (SELECT MAX(Population) FROM country WHERE Continent = 'Africa')"
+   },
+   "observation": "[('Bangladesh',), ('China',), ('Indonesia',), ('India',), ('Japan',), ('Pakistan',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the Asian countries with population larger than any African country's population.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:29:18+00:00",
+   "prompt_tokens": 5008,
+   "cache_hit": 4864,
+   "cache_miss": 144,
+   "completion_tokens": 70,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.819200000000001e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:29:19+00:00",
+   "prompt_tokens": 5722,
+   "cache_hit": 5504,
+   "cache_miss": 218,
+   "completion_tokens": 104,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000111612
+  },
+  {
+   "time_utc": "2026-11-27T16:29:19+00:00",
+   "prompt_tokens": 5864,
+   "cache_hit": 5632,
+   "cache_miss": 232,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.3896e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 782,
+ "question": "What are the codes of the countries that do not speak English and whose government forms are not Republic?",
+ "gold_sql": "SELECT Code FROM country WHERE GovernmentForm != \"Republic\" EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for country code, language, and government form.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "government form"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'government form': [{'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'GNPOld', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [793.0, 7984.0, 2500.0]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: country.Code. Filter: country.GovernmentForm != 'Republic', and country must NOT speak English (countrylanguage.Language = 'English'). The join is country.Code = countrylanguage.CountryCode.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Code FROM country WHERE GovernmentForm <> 'Republic' AND Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')"
+   },
+   "observation": "[('AFG',), ('AND',), ('ARE',), ('ARG',), ('ATA',), ('ATF',), ('AUT',), ('AZE',), ('BEL',), ('BHS',)]....69 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the country codes that do not speak English and whose government form is not Republic. This matches the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:17:34+00:00",
+   "prompt_tokens": 5010,
+   "cache_hit": 4864,
+   "cache_miss": 146,
+   "completion_tokens": 61,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.3092e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:17:35+00:00",
+   "prompt_tokens": 5714,
+   "cache_hit": 5504,
+   "cache_miss": 210,
+   "completion_tokens": 109,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011341199999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:17:36+00:00",
+   "prompt_tokens": 5889,
+   "cache_hit": 5632,
+   "cache_miss": 257,
+   "completion_tokens": 45,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.2446e-05
+  }
+ ],
+ "error": null
+}

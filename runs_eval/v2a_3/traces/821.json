@@ -1,0 +1,72 @@
+{
+ "idx": 821,
+ "question": "Return the codes of countries for which Spanish is the predominantly spoken language.",
+ "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the country codes where Spanish is the predominant language. The countrylanguage table has Language and IsOfficial/Percentage columns. \"Predominantly spoken\" means the highest percentage language is Spanish. Let me check the columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "percentage spoken"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'percentage spoken': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: countrylanguage.CountryCode. Filter: Language = 'Spanish' and it must be the predominant (highest Percentage) language for that country. I'll find countries where Spanish has the maximum percentage.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT cl.CountryCode FROM countrylanguage cl WHERE cl.Language = 'Spanish' AND cl.Percentage = (SELECT MAX(cl2.Percentage) FROM countrylanguage cl2 WHERE cl2.CountryCode = cl.CountryCode)"
+   },
+   "observation": "[('AND',), ('ARG',), ('BOL',), ('CHL',), ('COL',), ('CRI',), ('CUB',), ('DOM',), ('ECU',), ('ESP',)]....21 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the country codes where Spanish is the predominant language. This correctly answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:30:23+00:00",
+   "prompt_tokens": 5004,
+   "cache_hit": 4864,
+   "cache_miss": 140,
+   "completion_tokens": 95,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.2592e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:30:24+00:00",
+   "prompt_tokens": 5738,
+   "cache_hit": 4992,
+   "cache_miss": 746,
+   "completion_tokens": 127,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000203076
+  },
+  {
+   "time_utc": "2026-11-27T16:30:25+00:00",
+   "prompt_tokens": 5931,
+   "cache_hit": 5760,
+   "cache_miss": 171,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.693000000000001e-05
+  }
+ ],
+ "error": null
+}

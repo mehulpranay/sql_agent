@@ -1,0 +1,92 @@
+{
+ "idx": 820,
+ "question": "What are the codes of countries where Spanish is spoken by the largest percentage of people?",
+ "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the country code where Spanish is spoken by the largest percentage. Let me look at the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "percentage"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'percentage': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: countrylanguage.CountryCode. Filter: Language = 'Spanish', and find the max Percentage. I'll order by Percentage descending and take the top row(s).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT CountryCode FROM countrylanguage WHERE Language = 'Spanish' ORDER BY Percentage DESC LIMIT 1"
+   },
+   "observation": "[('CUB',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned CUB (Cuba) as the country where Spanish is spoken by the largest percentage. The question asks for \"codes\" (plural) but typically means the country code(s) with the maximum percentage. Let me verify there's a single max by checking if ties exist.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT CountryCode FROM countrylanguage WHERE Language = 'Spanish' AND Percentage = (SELECT MAX(Percentage) FROM countrylanguage WHERE Language = 'Spanish')"
+   },
+   "observation": "[('CUB',), ('SLV',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: There are two countries tied at the maximum percentage: CUB and SLV. The question asks for \"codes\" (plural), so returning both is correct.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:30:19+00:00",
+   "prompt_tokens": 5007,
+   "cache_hit": 4864,
+   "cache_miss": 143,
+   "completion_tokens": 71,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8642e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:30:20+00:00",
+   "prompt_tokens": 5716,
+   "cache_hit": 4992,
+   "cache_miss": 724,
+   "completion_tokens": 93,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00017937599999999997
+  },
+  {
+   "time_utc": "2026-11-27T16:30:21+00:00",
+   "prompt_tokens": 5826,
+   "cache_hit": 5632,
+   "cache_miss": 194,
+   "completion_tokens": 125,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012099599999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:30:22+00:00",
+   "prompt_tokens": 5973,
+   "cache_hit": 5760,
+   "cache_miss": 213,
+   "completion_tokens": 53,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.103e-05
+  }
+ ],
+ "error": null
+}

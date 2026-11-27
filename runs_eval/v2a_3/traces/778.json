@@ -1,0 +1,97 @@
+{
+ "idx": 778,
+ "question": "What are the country codes for countries that do not speak English?",
+ "gold_sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need country codes from country table where the country does not speak English. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "country name"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: country.Code. Filter: countrylanguage.Language = 'English'. Countries that do NOT speak English means countries whose Code is not in the set of CountryCodes that speak English. Let me verify the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "country.Code"
+    ],
+    "end": [
+     "countrylanguage.Language"
+    ]
+   },
+   "observation": "[('country.Code', 'countrylanguage.Language', 'country.Code = countrylanguage.CountryCode <-> countrylanguage.Language')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I'll use NOT IN to find countries that do not speak English.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Code FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')"
+   },
+   "observation": "[('AFG',), ('AGO',), ('ALB',), ('AND',), ('ARE',), ('ARG',), ('ARM',), ('ATA',), ('ATF',), ('AUT',)]....179 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the country codes for countries that do not speak English. This matches the question's request.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:29:20+00:00",
+   "prompt_tokens": 5003,
+   "cache_hit": 4864,
+   "cache_miss": 139,
+   "completion_tokens": 70,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.744200000000001e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:29:22+00:00",
+   "prompt_tokens": 5707,
+   "cache_hit": 4992,
+   "cache_miss": 715,
+   "completion_tokens": 110,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000188226
+  },
+  {
+   "time_utc": "2026-11-27T16:29:22+00:00",
+   "prompt_tokens": 5856,
+   "cache_hit": 5632,
+   "cache_miss": 224,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.369599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:29:23+00:00",
+   "prompt_tokens": 5994,
+   "cache_hit": 5760,
+   "cache_miss": 234,
+   "completion_tokens": 42,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.758e-05
+  }
+ ],
+ "error": null
+}

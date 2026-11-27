@@ -1,0 +1,72 @@
+{
+ "idx": 796,
+ "question": "Find the government form name and total population for each government form whose average life expectancy is longer than 72.",
+ "gold_sql": "SELECT sum(Population) ,  GovernmentForm FROM country GROUP BY GovernmentForm HAVING avg(LifeExpectancy)  >  72",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for government form, population, and life expectancy. Let me search for them.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "government form",
+     "population",
+     "life expectancy"
+    ]
+   },
+   "observation": "{'government form': [{'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'GNPOld', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [793.0, 7984.0, 2500.0]'}], 'population': [{'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}], 'life expectancy': [{'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}, {'column': 'HeadOfState', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Beatrix', 'Mohammad Omar', 'Jos\u00e9 Eduardo dos Santos']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All columns are in the country table: GovernmentForm, Population, LifeExpectancy. Columns to select: GovernmentForm, SUM(Population). Group by GovernmentForm, filter HAVING AVG(LifeExpectancy) > 72.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT GovernmentForm, SUM(Population) FROM country GROUP BY GovernmentForm HAVING AVG(LifeExpectancy) > 72"
+   },
+   "observation": "[('Commonwealth of the US', 3947000), ('Constitutional Monarchy (Emirate)', 1972000), ('Constitutional Monarchy, Federation', 82516000), ('Dependent Territory of the UK', 193050), ('Emirate Federation', 2441000), ('Federation', 7160400), ('Monarchy (Emirate)', 617000), ('Monarchy (Sultanate)', 2870000), ('Nonmetropolitan Territory of France', 464000), ('Nonmetropolitan Territory of The Netherlands', 320000)]....17 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned results correctly with GovernmentForm and total population grouped by government form, filtered by average life expectancy > 72.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:18:00+00:00",
+   "prompt_tokens": 5012,
+   "cache_hit": 4864,
+   "cache_miss": 148,
+   "completion_tokens": 67,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.699199999999998e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:18:02+00:00",
+   "prompt_tokens": 5745,
+   "cache_hit": 5504,
+   "cache_miss": 241,
+   "completion_tokens": 114,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012106199999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:18:03+00:00",
+   "prompt_tokens": 6002,
+   "cache_hit": 5760,
+   "cache_miss": 242,
+   "completion_tokens": 46,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.117999999999999e-05
+  }
+ ],
+ "error": null
+}

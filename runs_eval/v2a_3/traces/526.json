@@ -1,0 +1,72 @@
+{
+ "idx": 526,
+ "question": "What are the names and ids of every course with less than 2 sections?",
+ "gold_sql": "SELECT T1.course_name ,  T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_id HAVING count(*)  <=  2",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need course names and ids, and count of sections per course. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "course id",
+     "section"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\"}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}], 'course id': [{'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}, {'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [0, 96, 76]'}], 'section': [{'column': 'section_description', 'format': 'text', 'table': 'Sections', 'statistics': \"e.g: ['non', 'voluptatem', 'qui']\"}, {'column': 'section_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'section_name', 'format': 'text', 'table': 'Sections', 'statistics': \"e.g: ['a', 'b', 'c']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Sections', 'statistics': 'e.g: []'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: Courses.course_name, Courses.course_id. I need to count sections per course. Courses.course_id joins to Sections.course_id. I'll use LEFT JOIN to include courses with zero sections too, and HAVING COUNT < 2.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Courses.course_name, Courses.course_id FROM Courses LEFT JOIN Sections ON Courses.course_id = Sections.course_id GROUP BY Courses.course_id, Courses.course_name HAVING COUNT(Sections.section_id) < 2"
+   },
+   "observation": "[('math', 2), ('os', 3), ('en', 4), ('la', 6), ('cal', 7), ('dl', 9), ('ml', 10), ('ai', 11), ('db', 12), ('rs', 13)]....11 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned courses with fewer than 2 sections. Columns selected are course_name and course_id as requested.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:26:50+00:00",
+   "prompt_tokens": 5189,
+   "cache_hit": 4992,
+   "cache_miss": 197,
+   "completion_tokens": 69,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.592599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:26:51+00:00",
+   "prompt_tokens": 5861,
+   "cache_hit": 5632,
+   "cache_miss": 229,
+   "completion_tokens": 141,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013584600000000001
+  },
+  {
+   "time_utc": "2026-11-27T16:26:52+00:00",
+   "prompt_tokens": 6083,
+   "cache_hit": 5888,
+   "cache_miss": 195,
+   "completion_tokens": 43,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.2714e-05
+  }
+ ],
+ "error": null
+}

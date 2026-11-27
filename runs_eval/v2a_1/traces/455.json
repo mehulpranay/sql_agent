@@ -1,0 +1,72 @@
+{
+ "idx": 455,
+ "question": "List the first and last name of all players in the order of birth date.",
+ "gold_sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for first name, last name, and birth date in the players table.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "first name",
+     "last name",
+     "birth date"
+    ]
+   },
+   "observation": "{'first name': [{'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\"}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\"}, {'column': 'winner_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Serena Williams', 'Petra Kvitova', 'Angelique Kerber']\"}, {'column': 'loser_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Agnieszka Radwanska', 'Petra Kvitova', 'Angelique Kerber']\"}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]'}], 'last name': [{'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\"}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\"}, {'column': 'loser_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Agnieszka Radwanska', 'Petra Kvitova', 'Angelique Kerber']\"}, {'column': 'winner_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Serena Williams', 'Petra Kvitova', 'Angelique Kerber']\"}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]'}], 'birth date': [{'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]'}, {'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]'}, {'column': 'ranking_date', 'format': 'time', 'table': 'rankings', 'statistics': 'e.g: [20000101, 20000103, 20000110]'}, {'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]'}, {'column': 'winner_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [32.0684462697, 23.6221765914, 25.7577002053]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All columns are in the players table. Columns to select: first_name, last_name. Order by birth_date.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT first_name, last_name FROM players ORDER BY birth_date"
+   },
+   "observation": "[('Thelma', 'Long'), ('Pauline', 'Addie'), ('Milly', 'Vagn Nielsen'), ('Vera', 'Johansen'), ('Reiko', 'Miyagi'), ('Louise', 'Brown'), ('Gertrude', 'Moran'), ('Zsuzsa', 'Kormoczy'), ('Peggy', 'Brixhe'), ('Betty', 'Pratt')]....more than 1000 rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the first and last names ordered by birth date. This matches the question's requirements.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:00:33+00:00",
+   "prompt_tokens": 5010,
+   "cache_hit": 4864,
+   "cache_miss": 146,
+   "completion_tokens": 69,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.789199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:00:34+00:00",
+   "prompt_tokens": 5777,
+   "cache_hit": 4992,
+   "cache_miss": 785,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000175926
+  },
+  {
+   "time_utc": "2026-11-27T16:00:36+00:00",
+   "prompt_tokens": 5961,
+   "cache_hit": 5760,
+   "cache_miss": 201,
+   "completion_tokens": 41,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.203e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,96 @@
+{
+ "idx": 353,
+ "question": "What are the distinct template type descriptions for the templates ever used by any document?",
+ "gold_sql": "SELECT DISTINCT T1.template_type_description FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code JOIN Documents AS T3 ON T2.Template_ID  =  T3.template_ID",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for template type description and the relationship between templates and documents.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "template type description",
+     "template type code"
+    ]
+   },
+   "observation": "{'template type description': [{'column': 'Template_Type_Description', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['Presentation', 'CV', 'Advertisement']\"}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\"}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'template type code': [{'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\"}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Description', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['Presentation', 'CV', 'Advertisement']\"}, {'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: Ref_Template_Types.Template_Type_Description (distinct). I need to join Ref_Template_Types -> Templates -> Documents to find template types used by any document.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Ref_Template_Types.Template_Type_Description"
+    ],
+    "end": [
+     "Documents.Document_ID"
+    ]
+   },
+   "observation": "[('Ref_Template_Types.Template_Type_Description', 'Documents.Document_ID', 'Ref_Template_Types.Template_Type_Description <-> Ref_Template_Types.Template_Type_Code = Templates.Template_Type_Code <-> Templates.Template_ID = Documents.Template_ID <-> Documents.Document_ID')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I have the join path. Now I'll write the query selecting distinct template type descriptions for templates used by any document.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Ref_Template_Types.Template_Type_Description FROM Ref_Template_Types JOIN Templates ON Ref_Template_Types.Template_Type_Code = Templates.Template_Type_Code JOIN Documents ON Templates.Template_ID = Documents.Template_ID"
+   },
+   "observation": "[('Presentation',), ('Paper',), ('Book',), ('Advertisement',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the distinct template type descriptions for templates used by any document.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:11:55+00:00",
+   "prompt_tokens": 5032,
+   "cache_hit": 4864,
+   "cache_miss": 168,
+   "completion_tokens": 64,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.819200000000001e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:11:56+00:00",
+   "prompt_tokens": 5520,
+   "cache_hit": 4992,
+   "cache_miss": 528,
+   "completion_tokens": 114,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000162576
+  },
+  {
+   "time_utc": "2026-11-27T16:11:57+00:00",
+   "prompt_tokens": 5717,
+   "cache_hit": 5504,
+   "cache_miss": 213,
+   "completion_tokens": 115,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011746200000000001
+  },
+  {
+   "time_utc": "2026-11-27T16:11:57+00:00",
+   "prompt_tokens": 5860,
+   "cache_hit": 5632,
+   "cache_miss": 228,
+   "completion_tokens": 36,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.2696e-05
+  }
+ ],
+ "error": null
+}

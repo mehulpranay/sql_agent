@@ -1,0 +1,73 @@
+{
+ "idx": 500,
+ "question": "What is the ship id and name that caused most total injuries?",
+ "gold_sql": "SELECT T2.id ,  T2.name FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id GROUP BY T2.id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for ship id, ship name, and injuries/deaths. Let me search.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "ship id",
+     "ship name",
+     "injuries",
+     "casualties"
+    ]
+   },
+   "observation": "{'ship id': [{'column': 'id', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'disposition_of_ship', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Captured', 'Wrecked', 'Scuttled']\"}, {'column': 'ship_type', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Brig', '18-gun Brig', '8 gun Brig']\"}, {'column': 'caused_by_ship_id', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'name', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Lettice', 'Bon Accord', 'Mary']\"}], 'ship name': [{'column': 'name', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Lettice', 'Bon Accord', 'Mary']\"}, {'column': 'disposition_of_ship', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Captured', 'Wrecked', 'Scuttled']\"}, {'column': 'ship_type', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Brig', '18-gun Brig', '8 gun Brig']\"}, {'column': 'location', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['English Channel', 'SW Approaches', 'Mid-Atlantic']\"}, {'column': 'tonnage', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['t', '391', '225']\"}], 'injuries': [{'column': 'injured', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [0, 9, 5]'}, {'column': 'killed', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [8, 3, 25]'}, {'column': 'lost_in_battle', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [8, 7, 6]'}, {'column': 'note', 'format': 'text', 'table': 'death', 'statistics': \"e.g: ['Dantewada, Chhattisgarh', 'Erraboru, Chhattisgarh', 'East Champaran, Bihar']\"}, {'column': 'result', 'format': 'text', 'table': 'battle', 'statistics': \"e.g: ['Bulgarian victory', 'Latin victory', 'Two Year Truce']\"}], 'casualties': [{'column': 'injured', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [0, 9, 5]'}, {'column': 'killed', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [8, 3, 25]'}, {'column': 'lost_in_battle', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [8, 7, 6]'}, {'column': 'note', 'format': 'text', 'table': 'death', 'statistics': \"e.g: ['Dantewada, Chhattisgarh', 'Erraboru, Chhattisgarh', 'East Champaran, Bihar']\"}, {'column': 'latin_commander', 'format': 'text', 'table': 'battle', 'statistics': \"e.g: ['Baldwin I', 'Unknown', 'Thierry de Termond']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: ship.id, ship.name. Filter/aggregate: death.injured summed per ship. The death table has caused_by_ship_id linking to ship.id. I need to sum injured grouped by ship, order descending, take the top.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT ship.id, ship.name FROM ship JOIN death ON death.caused_by_ship_id = ship.id GROUP BY ship.id, ship.name ORDER BY SUM(death.injured) DESC LIMIT 1"
+   },
+   "observation": "[(4, 'HMS Avon')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the ship with the most total injuries: id 4, name 'HMS Avon'. This matches the requested columns (ship id and name).",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:26:38+00:00",
+   "prompt_tokens": 5001,
+   "cache_hit": 4864,
+   "cache_miss": 137,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.014199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:26:39+00:00",
+   "prompt_tokens": 5964,
+   "cache_hit": 4992,
+   "cache_miss": 972,
+   "completion_tokens": 132,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000239976
+  },
+  {
+   "time_utc": "2026-11-27T16:26:40+00:00",
+   "prompt_tokens": 6118,
+   "cache_hit": 5888,
+   "cache_miss": 230,
+   "completion_tokens": 54,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.4564e-05
+  }
+ ],
+ "error": null
+}

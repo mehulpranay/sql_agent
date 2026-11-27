@@ -1,0 +1,94 @@
+{
+ "idx": 362,
+ "question": "What are the details for the paragraph that includes the text 'Korea'?",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for paragraph details where text includes 'Korea'. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for \"details\" of the paragraph. The Paragraphs table has Paragraph_ID, Document_ID, Paragraph_Text, Other_Details. \"Details\" likely means all columns of the paragraph. Let me check the full column list of Paragraphs.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph id",
+     "paragraph column"
+    ]
+   },
+   "observation": "{'paragraph id': [{'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]'}], 'paragraph column': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The Paragraphs table has columns: Paragraph_ID, Document_ID, Paragraph_Text, Other_Details. \"Details for the paragraph\" means all these columns. I'll select all paragraph columns where Paragraph_Text includes 'Korea'.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Paragraph_ID, Document_ID, Paragraph_Text, Other_Details FROM Paragraphs WHERE Paragraph_Text LIKE '%Korea%'"
+   },
+   "observation": "[(7, 2394, 'Korea', None), (510442723, 2394, 'Korea', None)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the paragraph details for paragraphs containing 'Korea'. The columns selected are the paragraph's details (Paragraph_ID, Document_ID, Paragraph_Text, Other_Details).",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T15:59:46+00:00",
+   "prompt_tokens": 5032,
+   "cache_hit": 4864,
+   "cache_miss": 168,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8792e-05
+  },
+  {
+   "time_utc": "2026-11-27T15:59:47+00:00",
+   "prompt_tokens": 5503,
+   "cache_hit": 5248,
+   "cache_miss": 255,
+   "completion_tokens": 97,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011219399999999999
+  },
+  {
+   "time_utc": "2026-11-27T15:59:48+00:00",
+   "prompt_tokens": 6013,
+   "cache_hit": 5504,
+   "cache_miss": 509,
+   "completion_tokens": 111,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000159462
+  },
+  {
+   "time_utc": "2026-11-27T15:59:49+00:00",
+   "prompt_tokens": 6164,
+   "cache_hit": 6016,
+   "cache_miss": 148,
+   "completion_tokens": 57,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.4448e-05
+  }
+ ],
+ "error": null
+}

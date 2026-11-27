@@ -1,0 +1,72 @@
+{
+ "idx": 818,
+ "question": "What is the total number of countries where Spanish is spoken by the largest percentage of people?",
+ "gold_sql": "SELECT count(*) ,   max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for the count of countries where Spanish is the language spoken by the largest percentage of people. I need columns for language name, percentage, and country.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "language name",
+     "percentage of speakers",
+     "country"
+    ]
+   },
+   "observation": "{'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}], 'percentage of speakers': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}], 'country': [{'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need countrylanguage.Language, countrylanguage.Percentage, and countrylanguage.CountryCode. The question asks: for each country, find the language with the max percentage; count how many of those countries have Spanish as that top language.\n\nColumns to select: COUNT of countries. I'll use a subquery to find, per country, the language with the highest percentage, then count those where that language is Spanish.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) FROM (SELECT CountryCode, Language FROM countrylanguage cl WHERE Percentage = (SELECT MAX(Percentage) FROM countrylanguage cl2 WHERE cl2.CountryCode = cl.CountryCode) AND Language = 'Spanish')"
+   },
+   "observation": "[(21,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 21 countries where Spanish is the language with the largest percentage. This correctly answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:30:13+00:00",
+   "prompt_tokens": 5008,
+   "cache_hit": 4864,
+   "cache_miss": 144,
+   "completion_tokens": 82,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.5392e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:30:14+00:00",
+   "prompt_tokens": 5726,
+   "cache_hit": 4992,
+   "cache_miss": 734,
+   "completion_tokens": 167,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000225276
+  },
+  {
+   "time_utc": "2026-11-27T16:30:15+00:00",
+   "prompt_tokens": 5909,
+   "cache_hit": 5760,
+   "cache_miss": 149,
+   "completion_tokens": 43,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.542999999999999e-05
+  }
+ ],
+ "error": null
+}

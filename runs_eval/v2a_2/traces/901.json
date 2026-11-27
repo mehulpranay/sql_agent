@@ -1,0 +1,70 @@
+{
+ "idx": 901,
+ "question": "What are the names of high schoolers who both have friends and are liked?",
+ "gold_sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need names of high schoolers who have friends (appear as student_id in Friend) AND are liked (appear as liked_id in Likes). Let me find the name column.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "high schooler name"
+    ]
+   },
+   "observation": "[{'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\"}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: Highschooler.name. Filter: ID in Friend.student_id (has friends) AND ID in Likes.liked_id (is liked).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT name FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend) AND ID IN (SELECT liked_id FROM Likes)"
+   },
+   "observation": "[('Haley',), ('Alexis',), ('Jordan',), ('Kris',), ('Jessica',), ('Gabriel',), ('Cassandra',), ('Kyle',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the names of high schoolers who both have friends and are liked.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:18:44+00:00",
+   "prompt_tokens": 5027,
+   "cache_hit": 4864,
+   "cache_miss": 163,
+   "completion_tokens": 81,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.7642e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:18:47+00:00",
+   "prompt_tokens": 5324,
+   "cache_hit": 5120,
+   "cache_miss": 204,
+   "completion_tokens": 94,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00010235999999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:18:49+00:00",
+   "prompt_tokens": 5468,
+   "cache_hit": 5248,
+   "cache_miss": 220,
+   "completion_tokens": 38,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.154399999999999e-05
+  }
+ ],
+ "error": null
+}

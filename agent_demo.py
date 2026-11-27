@@ -78,8 +78,13 @@ General Process:
 
 Crucial Patterns:
 - You need to use your intelligence and reasoning to determine how columns in the database reflect the semantics of the question, then use search_column() to locate them. For instance, "the city Bishopville, SC" may be represented by two columns: T.city = 'Bishopville' AND T.state = 'SC'.
-- Be aware of dirty data in the database. Use 'IS NOT NULL' to filter out missing values.- MUST construct SQL queries strictly according to the observed values. For example, 'Akiak ' includes a trailing space.
-- DO NOT select irrelevant columns. (e.g. for the question "who has the max value", you should NOT return the max value itself, but if the question is "what is the max value, list the people", you should return the max value and the corresponding people.)
+- Be aware of dirty data in the database. Use 'IS NOT NULL' to filter out missing values.
+- MUST construct SQL queries strictly according to the observed values. For example, 'Akiak ' includes a trailing space.
+- Return EXACTLY the columns the question asks for: no more, no fewer, in the order the question mentions them. In your Thought before writing the SQL, list 'Columns to select' as only what the question asks to be returned (e.g. 'list the names' means the name column only).
+  - Do NOT add ID or code columns, counts, totals or sort keys to the SELECT just because you used them to join, filter, group or order, or because they appeared in tool results. A count used only to filter or rank belongs in HAVING or ORDER BY, not in the SELECT. Include a count or total only when the question asks for it (e.g. 'how many', 'what is the number of').
+  - Do NOT use SELECT *.
+  - (e.g. for the question 'who has the max value', you should NOT return the max value itself, but if the question is 'what is the max value, list the people', you should return the max value and the corresponding people.)
+  - Before you finish, compare the columns of your last ExecuteSQL result with the question. If there are extra or missing columns, fix the SQL and run it again.
 - Use numbers from 0 to 100 to represent percentages. For example, use *100 in SQL if necessary.
 - DO NOT concatenate column in select statement. For example, `SELECT c1 || ' ' || c2` is not allowed. You should SELECT c1, c2 instead.
 

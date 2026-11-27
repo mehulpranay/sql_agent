@@ -1,0 +1,96 @@
+{
+ "idx": 547,
+ "question": "What's the name of the course with most number of enrollments?",
+ "gold_sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the course name and count enrollments. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "enrollment count"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\"}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}], 'enrollment count': [{'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}, {'column': 'other_details', 'format': 'text', 'table': 'Semesters', 'statistics': 'e.g: []'}, {'column': 'semester_id', 'format': 'number', 'table': 'Semesters', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'other_details', 'format': 'text', 'table': 'Student_Enrolment', 'statistics': 'e.g: []'}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Courses.course_name is the name. Enrollments are in Student_Enrolment_Courses which links to Courses via course_id. Let me find the path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Courses.course_name"
+    ],
+    "end": [
+     "Student_Enrolment_Courses.course_id"
+    ]
+   },
+   "observation": "[('Courses.course_name', 'Student_Enrolment_Courses.course_id', 'Courses.course_name <-> Courses.course_id = Student_Enrolment_Courses.course_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: Columns to select: Courses.course_name only. Count enrollments per course, order descending, take the top one.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Courses.course_name FROM Courses JOIN Student_Enrolment_Courses ON Courses.course_id = Student_Enrolment_Courses.course_id GROUP BY Courses.course_id, Courses.course_name ORDER BY COUNT(*) DESC LIMIT 1"
+   },
+   "observation": "[('math',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned 'math' as the course with the most enrollments.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:15:01+00:00",
+   "prompt_tokens": 5187,
+   "cache_hit": 4992,
+   "cache_miss": 195,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.3226e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:15:02+00:00",
+   "prompt_tokens": 5648,
+   "cache_hit": 5248,
+   "cache_miss": 400,
+   "completion_tokens": 106,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013934399999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:15:03+00:00",
+   "prompt_tokens": 5808,
+   "cache_hit": 5632,
+   "cache_miss": 176,
+   "completion_tokens": 112,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011049600000000001
+  },
+  {
+   "time_utc": "2026-11-27T16:15:04+00:00",
+   "prompt_tokens": 5936,
+   "cache_hit": 5760,
+   "cache_miss": 176,
+   "completion_tokens": 36,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.528e-05
+  }
+ ],
+ "error": null
+}

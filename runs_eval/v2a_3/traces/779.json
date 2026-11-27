@@ -1,0 +1,72 @@
+{
+ "idx": 779,
+ "question": "Return the country codes for countries that do not speak English.",
+ "gold_sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need country codes from country table where the country does not speak English. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "country name"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: country.Code. Filter: countrylanguage.Language = 'English'. Countries that do NOT speak English means their Code is not in the set of codes that speak English. I'll use NOT IN.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Code FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')"
+   },
+   "observation": "[('AFG',), ('AGO',), ('ALB',), ('AND',), ('ARE',), ('ARG',), ('ARM',), ('ATA',), ('ATF',), ('AUT',)]....179 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 179 country codes for countries that do not speak English. This correctly answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:29:24+00:00",
+   "prompt_tokens": 5002,
+   "cache_hit": 4864,
+   "cache_miss": 138,
+   "completion_tokens": 70,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7292e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:29:25+00:00",
+   "prompt_tokens": 5706,
+   "cache_hit": 5504,
+   "cache_miss": 202,
+   "completion_tokens": 101,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000107412
+  },
+  {
+   "time_utc": "2026-11-27T16:29:26+00:00",
+   "prompt_tokens": 5873,
+   "cache_hit": 5632,
+   "cache_miss": 241,
+   "completion_tokens": 42,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8246e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 820,
+ "question": "What are the codes of countries where Spanish is spoken by the largest percentage of people?",
+ "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the country code where Spanish is spoken by the largest percentage. Relevant columns: countrylanguage.Language, countrylanguage.Percentage, country.Code.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "percentage"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\"}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'percentage': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: countrylanguage.CountryCode. Filter: Language = 'Spanish', and find the max Percentage. I'll order by Percentage descending and take the top row(s).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT CountryCode FROM countrylanguage WHERE Language = 'Spanish' ORDER BY Percentage DESC LIMIT 1"
+   },
+   "observation": "[('CUB',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned CUB, the country code where Spanish is spoken by the largest percentage.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:06:44+00:00",
+   "prompt_tokens": 5007,
+   "cache_hit": 4864,
+   "cache_miss": 143,
+   "completion_tokens": 79,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.3442e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:06:45+00:00",
+   "prompt_tokens": 5724,
+   "cache_hit": 4992,
+   "cache_miss": 732,
+   "completion_tokens": 93,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000180576
+  },
+  {
+   "time_utc": "2026-11-27T16:06:46+00:00",
+   "prompt_tokens": 5834,
+   "cache_hit": 5632,
+   "cache_miss": 202,
+   "completion_tokens": 39,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.0596e-05
+  }
+ ],
+ "error": null
+}

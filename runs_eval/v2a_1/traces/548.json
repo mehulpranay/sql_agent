@@ -1,0 +1,96 @@
+{
+ "idx": 548,
+ "question": "What is the name of the course with the most students enrolled?",
+ "gold_sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the course name column and the enrollment count. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "student enrollment"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\"}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}], 'student enrollment': [{'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Student_Enrolment', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: course_name is in Courses. Enrollment is tracked in Student_Enrolment_Courses (which links to courses). Let me find the path between Courses.course_name and Student_Enrolment_Courses.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Courses.course_name"
+    ],
+    "end": [
+     "Student_Enrolment_Courses.student_enrolment_id"
+    ]
+   },
+   "observation": "[('Courses.course_name', 'Student_Enrolment_Courses.student_enrolment_id', 'Courses.course_name <-> Courses.course_id = Student_Enrolment_Courses.course_id <-> Student_Enrolment_Courses.student_enrolment_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I'll count enrollments per course, order descending, and take the top one. Columns to select: course_name only.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Courses.course_name FROM Courses JOIN Student_Enrolment_Courses ON Courses.course_id = Student_Enrolment_Courses.course_id GROUP BY Courses.course_name ORDER BY COUNT(Student_Enrolment_Courses.student_enrolment_id) DESC LIMIT 1"
+   },
+   "observation": "[('rs',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the course name 'rs' which has the most students enrolled.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:03:25+00:00",
+   "prompt_tokens": 5186,
+   "cache_hit": 4992,
+   "cache_miss": 194,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.307599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:03:27+00:00",
+   "prompt_tokens": 5653,
+   "cache_hit": 5504,
+   "cache_miss": 149,
+   "completion_tokens": 117,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000109062
+  },
+  {
+   "time_utc": "2026-11-27T16:03:28+00:00",
+   "prompt_tokens": 5842,
+   "cache_hit": 5632,
+   "cache_miss": 210,
+   "completion_tokens": 122,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000121596
+  },
+  {
+   "time_utc": "2026-11-27T16:03:28+00:00",
+   "prompt_tokens": 5980,
+   "cache_hit": 5760,
+   "cache_miss": 220,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.248e-05
+  }
+ ],
+ "error": null
+}

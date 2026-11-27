@@ -1,0 +1,71 @@
+{
+ "idx": 306,
+ "question": "Count the number of different templates used for documents.",
+ "gold_sql": "SELECT count(DISTINCT template_id) FROM Documents",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for the count of different templates used for documents. I need to find the template identifier column in Documents and count distinct values.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "template id in documents",
+     "template identifier"
+    ]
+   },
+   "observation": "{'template id in documents': [{'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}], 'template identifier': [{'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\"}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Documents.Template_ID is the column. Count distinct templates used for documents.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(DISTINCT Template_ID) FROM Documents WHERE Template_ID IS NOT NULL"
+   },
+   "observation": "[(12,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the count of distinct templates used for documents.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:11:49+00:00",
+   "prompt_tokens": 5026,
+   "cache_hit": 4864,
+   "cache_miss": 162,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.3892e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:11:50+00:00",
+   "prompt_tokens": 5509,
+   "cache_hit": 4992,
+   "cache_miss": 517,
+   "completion_tokens": 68,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000133326
+  },
+  {
+   "time_utc": "2026-11-27T16:11:51+00:00",
+   "prompt_tokens": 5593,
+   "cache_hit": 5376,
+   "cache_miss": 217,
+   "completion_tokens": 33,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.847799999999999e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,140 @@
+{
+ "idx": 550,
+ "question": "What are the last name of the students who live in North Carolina but have not registered in any degree programs?",
+ "gold_sql": "SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id  =  T2.address_id WHERE T2.state_province_county  =  'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id  =  T4.student_id",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need student last names, address state, and degree program registration. Let me find relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student last name",
+     "state",
+     "degree program"
+    ]
+   },
+   "observation": "{'student last name': [{'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\"}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\"}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\"}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\"}], 'state': [{'column': 'country', 'format': 'text', 'table': 'Addresses', 'statistics': \"e.g: ['Iceland', 'Burundi', 'Saudi Arabia']\"}, {'column': 'state_province_county', 'format': 'text', 'table': 'Addresses', 'statistics': \"e.g: ['Virginia', 'Kentucky', 'Kansas']\"}, {'column': 'city', 'format': 'text', 'table': 'Addresses', 'statistics': \"e.g: ['Port Chelsea', 'Lake Laishafurt', 'Goodwinhaven']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Departments', 'statistics': 'e.g: []'}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []'}], 'degree program': [{'column': 'degree_program_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []'}, {'column': 'degree_summary_description', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['architecto', 'cumque', 'placeat']\"}, {'column': 'degree_summary_name', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['Master', 'Bachelor', 'PHD']\"}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Students.last_name, Addresses.state_province_county, and Student_Enrolment.degree_program_id are relevant. Students link to Addresses via current_address_id and permanent_address_id. \"Live in\" likely refers to current address. Let me find join paths.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Students.last_name"
+    ],
+    "end": [
+     "Addresses.state_province_county",
+     "Student_Enrolment.degree_program_id"
+    ]
+   },
+   "observation": "[('Students.last_name', 'Addresses.state_province_county', 'Students.last_name <-> Students.current_address_id = Addresses.address_id <-> Addresses.state_province_county'), ('Students.last_name', 'Student_Enrolment.degree_program_id', 'Students.last_name <-> Students.student_id = Student_Enrolment.student_id <-> Student_Enrolment.degree_program_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: Columns to select: Students.last_name. Filter: Addresses.state_province_county = 'North Carolina' (current address), and students NOT registered in any degree program (no matching Student_Enrolment row). I'll use NOT EXISTS.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Students.last_name FROM Students JOIN Addresses ON Students.current_address_id = Addresses.address_id WHERE Addresses.state_province_county = 'North Carolina' AND NOT EXISTS (SELECT 1 FROM Student_Enrolment WHERE Student_Enrolment.student_id = Students.student_id AND Student_Enrolment.degree_program_id IS NOT NULL)"
+   },
+   "observation": "[]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: Empty result. Let me verify the state value exists and check whether \"live in\" should consider both current and permanent addresses. Let me check the actual state value.",
+   "tool": "search_value",
+   "args": {
+    "query": "North Carolina",
+    "table": "Addresses",
+    "column": "state_province_county"
+   },
+   "observation": "[{'contents': 'NorthCarolina', 'table': 'Addresses', 'column': 'state_province_county'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 4,
+   "thought": "Thought: The actual value is 'NorthCarolina' (no space). Let me re-run with the correct value.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Students.last_name FROM Students JOIN Addresses ON Students.current_address_id = Addresses.address_id WHERE Addresses.state_province_county = 'NorthCarolina' AND NOT EXISTS (SELECT 1 FROM Student_Enrolment WHERE Student_Enrolment.student_id = Students.student_id AND Student_Enrolment.degree_program_id IS NOT NULL)"
+   },
+   "observation": "[('Gleichner',), ('Weimann',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 5,
+   "thought": "Thought: The query returned two last names. The result matches the question's request for last names of students living in North Carolina who have not registered in any degree program.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:03:36+00:00",
+   "prompt_tokens": 5195,
+   "cache_hit": 4992,
+   "cache_miss": 203,
+   "completion_tokens": 69,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.6826e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:03:37+00:00",
+   "prompt_tokens": 5899,
+   "cache_hit": 5248,
+   "cache_miss": 651,
+   "completion_tokens": 136,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00019499399999999998
+  },
+  {
+   "time_utc": "2026-11-27T16:03:38+00:00",
+   "prompt_tokens": 6136,
+   "cache_hit": 5888,
+   "cache_miss": 248,
+   "completion_tokens": 161,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000151464
+  },
+  {
+   "time_utc": "2026-11-27T16:03:39+00:00",
+   "prompt_tokens": 6310,
+   "cache_hit": 6144,
+   "cache_miss": 166,
+   "completion_tokens": 110,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00010933199999999999
+  },
+  {
+   "time_utc": "2026-11-27T16:03:40+00:00",
+   "prompt_tokens": 6459,
+   "cache_hit": 6272,
+   "cache_miss": 187,
+   "completion_tokens": 133,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000126666
+  },
+  {
+   "time_utc": "2026-11-27T16:03:41+00:00",
+   "prompt_tokens": 6616,
+   "cache_hit": 6400,
+   "cache_miss": 216,
+   "completion_tokens": 53,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.34e-05
+  }
+ ],
+ "error": null
+}

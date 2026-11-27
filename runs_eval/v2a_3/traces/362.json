@@ -1,0 +1,94 @@
+{
+ "idx": 362,
+ "question": "What are the details for the paragraph that includes the text 'Korea'?",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question asks for details of a paragraph containing 'Korea'. I need to find the paragraph text column and understand what \"details\" means (all columns of Paragraphs). Let me search for the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text",
+     "paragraph content",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'paragraph content': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\"}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\"}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The Paragraphs table has columns: Paragraph_ID, Document_ID, Paragraph_Text, Other_Details. \"Details for the paragraph\" means all columns of the Paragraphs table. Let me verify the exact value 'Korea' and check the full column list.",
+   "tool": "search_value",
+   "args": {
+    "query": "Korea",
+    "table": "Paragraphs",
+    "column": "Paragraph_Text"
+   },
+   "observation": "[{'contents': 'Korea', 'table': 'Paragraphs', 'column': 'Paragraph_Text'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The value 'Korea' exists in Paragraph_Text. \"Details for the paragraph\" means all columns of the Paragraphs table. Let me select all columns of Paragraphs where Paragraph_Text = 'Korea'.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Paragraph_ID, Document_ID, Paragraph_Text, Other_Details FROM Paragraphs WHERE Paragraph_Text = 'Korea'"
+   },
+   "observation": "[(7, 2394, 'Korea', None), (510442723, 2394, 'Korea', None)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the paragraph details for paragraphs containing 'Korea'. The columns selected are all columns of the Paragraphs table, which represents the \"details\" of the paragraph.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:24:18+00:00",
+   "prompt_tokens": 5032,
+   "cache_hit": 4864,
+   "cache_miss": 168,
+   "completion_tokens": 92,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.499199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:24:19+00:00",
+   "prompt_tokens": 5731,
+   "cache_hit": 5120,
+   "cache_miss": 611,
+   "completion_tokens": 127,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018320999999999998
+  },
+  {
+   "time_utc": "2026-11-27T16:24:20+00:00",
+   "prompt_tokens": 5893,
+   "cache_hit": 5632,
+   "cache_miss": 261,
+   "completion_tokens": 107,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012024600000000001
+  },
+  {
+   "time_utc": "2026-11-27T16:24:21+00:00",
+   "prompt_tokens": 6040,
+   "cache_hit": 5888,
+   "cache_miss": 152,
+   "completion_tokens": 56,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.406399999999999e-05
+  }
+ ],
+ "error": null
+}

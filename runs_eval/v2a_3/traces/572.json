@@ -1,0 +1,97 @@
+{
+ "idx": 572,
+ "question": "What is the maximum number of times that a course shows up in different transcripts and what is that course's enrollment id?",
+ "gold_sql": "SELECT count(*) ,  student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the course enrollment id and count how many times a course appears in transcripts. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course enrollment id",
+     "transcript",
+     "course"
+    ]
+   },
+   "observation": "{'course enrollment id': [{'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]'}], 'transcript': [{'column': 'transcript_id', 'format': 'number', 'table': 'Transcripts', 'statistics': 'e.g: [1, 2, 3]'}, {'column': 'transcript_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [2, 8, 9]'}, {'column': 'transcript_date', 'format': 'time', 'table': 'Transcripts', 'statistics': \"e.g: ['1988-04-30 01:19:47', '1975-10-28 15:16:51', '1984-12-19 00:37:21']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Transcripts', 'statistics': 'e.g: []'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [0, 96, 76]'}], 'course': [{'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []'}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\"}, {'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\"}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []'}, {'column': 'other_details', 'format': 'text', 'table': 'Departments', 'statistics': 'e.g: []'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for the maximum number of times a course shows up in different transcripts, and that course's enrollment id. \"Course enrollment id\" likely refers to student_course_id in Student_Enrolment_Courses (the enrollment record). Transcript_Contents links transcript_id to student_course_id. So I count occurrences of each student_course_id in Transcript_Contents, group by student_course_id, and find the max.\n\nColumns to select: the count (max number of times) and the student_course_id (enrollment id). Let me verify the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Transcript_Contents.student_course_id"
+    ],
+    "end": [
+     "Student_Enrolment_Courses.student_course_id"
+    ]
+   },
+   "observation": "[('Transcript_Contents.student_course_id', 'Student_Enrolment_Courses.student_course_id', 'Transcript_Contents.student_course_id = Student_Enrolment_Courses.student_course_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The question asks for the maximum number of times a course shows up in different transcripts and that course's enrollment id. I'll count occurrences of each student_course_id in Transcript_Contents, group by student_course_id, order by count descending, and take the top one.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) AS times, student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY times DESC LIMIT 1"
+   },
+   "observation": "[(4, 0)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The result shows the maximum number of times a course appears in transcripts is 4, and the enrollment id (student_course_id) is 0. This answers both parts of the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:27:44+00:00",
+   "prompt_tokens": 5197,
+   "cache_hit": 4992,
+   "cache_miss": 205,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.0726e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:27:45+00:00",
+   "prompt_tokens": 5903,
+   "cache_hit": 5760,
+   "cache_miss": 143,
+   "completion_tokens": 196,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00015633
+  },
+  {
+   "time_utc": "2026-11-27T16:27:46+00:00",
+   "prompt_tokens": 6159,
+   "cache_hit": 6016,
+   "cache_miss": 143,
+   "completion_tokens": 121,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000112098
+  },
+  {
+   "time_utc": "2026-11-27T16:27:47+00:00",
+   "prompt_tokens": 6298,
+   "cache_hit": 6144,
+   "cache_miss": 154,
+   "completion_tokens": 60,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7532e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 767,
+ "question": "How many people live in countries that do not speak English?",
+ "gold_sql": "SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for population and language. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "population",
+     "language",
+     "country"
+    ]
+   },
+   "observation": "{'population': [{'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\"}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\"}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\"}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\"}], 'country': [{'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\"}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\"}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\"}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Population and countrylanguage.Language. The question asks for total people living in countries that do NOT speak English. I need to sum country.Population for countries whose Code is NOT in the set of CountryCodes that speak English.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT SUM(country.Population) FROM country WHERE country.Code NOT IN (SELECT countrylanguage.CountryCode FROM countrylanguage WHERE countrylanguage.Language = 'English')"
+   },
+   "observation": "[(5451331150,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the total population of countries that do not speak English: 5,451,331,150.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:17:05+00:00",
+   "prompt_tokens": 5002,
+   "cache_hit": 4864,
+   "cache_miss": 138,
+   "completion_tokens": 63,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.3092e-05
+  },
+  {
+   "time_utc": "2026-11-27T16:17:07+00:00",
+   "prompt_tokens": 5697,
+   "cache_hit": 4992,
+   "cache_miss": 705,
+   "completion_tokens": 122,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000193926
+  },
+  {
+   "time_utc": "2026-11-27T16:17:08+00:00",
+   "prompt_tokens": 5838,
+   "cache_hit": 5632,
+   "cache_miss": 206,
+   "completion_tokens": 44,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.419599999999999e-05
+  }
+ ],
+ "error": null
+}

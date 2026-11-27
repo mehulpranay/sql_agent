@@ -1,0 +1,96 @@
+{
+ "idx": 1032,
+ "question": "Show the property type descriptions of properties belonging to that code.",
+ "gold_sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question references \"that code\" \u2014 likely a property_type_code. I need to find the property type description column and the code column. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "property type description",
+     "property type code"
+    ]
+   },
+   "observation": "{'property type description': [{'column': 'property_type_description', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['House, Bungalow, etc.', 'Apartment, Flat, Condo, etc.', 'Field, Meadow.']\"}, {'column': 'property_feature_description', 'format': 'text', 'table': 'Other_Property_Features', 'statistics': \"e.g: ['dolorem', 'earum', 'illo']\"}, {'column': 'property_type_code', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['House', 'Other', 'Field']\"}, {'column': 'property_type_code', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['Apartment', 'Field', 'House']\"}, {'column': 'other_property_details', 'format': 'text', 'table': 'Properties', 'statistics': 'e.g: []'}], 'property type code': [{'column': 'property_type_code', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['House', 'Other', 'Field']\"}, {'column': 'property_type_code', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['Apartment', 'Field', 'House']\"}, {'column': 'property_type_description', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['House, Bungalow, etc.', 'Apartment, Flat, Condo, etc.', 'Field, Meadow.']\"}, {'column': 'feature_type_code', 'format': 'text', 'table': 'Ref_Feature_Types', 'statistics': \"e.g: ['Amenity', 'Security']\"}, {'column': 'feature_type_code', 'format': 'text', 'table': 'Other_Available_Features', 'statistics': \"e.g: ['Amenity', 'Security']\"}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question says \"belonging to that code\" \u2014 this is ambiguous without a specific code value. The question likely refers to a property_type_code. Since no specific code is given in the question, I need to interpret this. The question asks for property type descriptions of properties belonging to \"that code\" \u2014 meaning I should join Properties to Ref_Property_Types on property_type_code and return the descriptions.\n\nColumns to select: property_type_description. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "Properties.property_type_code"
+    ],
+    "end": [
+     "Ref_Property_Types.property_type_description"
+    ]
+   },
+   "observation": "[('Properties.property_type_code', 'Ref_Property_Types.property_type_description', 'Properties.property_type_code = Ref_Property_Types.property_type_code <-> Ref_Property_Types.property_type_description')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The join is direct on property_type_code. The question asks for property type descriptions of properties belonging to \"that code\" \u2014 since no specific code is provided, I'll return the distinct descriptions for all property type codes that appear in Properties.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Ref_Property_Types.property_type_description FROM Properties JOIN Ref_Property_Types ON Properties.property_type_code = Ref_Property_Types.property_type_code WHERE Properties.property_type_code IS NOT NULL"
+   },
+   "observation": "[('House, Bungalow, etc.',), ('Other, to be determined.',), ('Field, Meadow.',), ('Apartment, Flat, Condo, etc.',), ('Shop, Retail Outlet.',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the property type descriptions for properties belonging to the codes present in the Properties table.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-27T16:08:19+00:00",
+   "prompt_tokens": 5063,
+   "cache_hit": 4736,
+   "cache_miss": 327,
+   "completion_tokens": 82,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000112458
+  },
+  {
+   "time_utc": "2026-11-27T16:08:21+00:00",
+   "prompt_tokens": 5608,
+   "cache_hit": 5120,
+   "cache_miss": 488,
+   "completion_tokens": 168,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018936000000000002
+  },
+  {
+   "time_utc": "2026-11-27T16:08:22+00:00",
+   "prompt_tokens": 5830,
+   "cache_hit": 5632,
+   "cache_miss": 198,
+   "completion_tokens": 126,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000122196
+  },
+  {
+   "time_utc": "2026-11-27T16:08:23+00:00",
+   "prompt_tokens": 6012,
+   "cache_hit": 5760,
+   "cache_miss": 252,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.908e-05
+  }
+ ],
+ "error": null
+}
