@@ -6,11 +6,13 @@ column repeats. This module measures that once, on the original Spider database,
 into the schema lookup:
 
   * every column dict gets  rows, distinct, nulls, unique, profile
-        profile examples:  'PRIMARY KEY, 34 rows'   'unique, 15 rows'   '85 rows, 50 distinct'
+        profile examples:  'PK, 34 rows'   'no repeats, 15 rows'   '85 rows, 50 distinct'
                            '85 rows, 50 distinct, 3 null'
   * the schema text shown in the prompt carries both sides of every join:
-        Has_Pet.StuID (85 rows / 50 distinct) = Student.StuID (unique, PK)
+        Has_Pet.StuID (85 rows / 50 distinct) = Student.StuID (PK)
 
+'PK' is a declared constraint. 'no repeats' is only an observation: no value repeated in the original data,
+which says nothing about the test-suite variants (the prompt legend tells the model to judge from the column's meaning).
 The counts come from the ORIGINAL database only. The test-suite variants contain repeated names and
 NULLs that the original data does not, so this signal helps only where the original data shows it.
 
@@ -66,9 +68,9 @@ def profile_text(col):
     pk = col.get('is_primary_key')
     parts = []
     if pk:
-        parts.append('PRIMARY KEY')
+        parts.append('PK')
     elif col['unique']:
-        parts.append('unique')
+        parts.append('no repeats')
     if pk or col['unique']:
         parts.append(f"{col['rows']} rows")
     else:
@@ -79,13 +81,13 @@ def profile_text(col):
 
 
 def side_text(col):
-    """Short description of one side of a join, e.g. 'unique, PK' or '85 rows / 50 distinct'."""
+    """Short description of one side of a join, e.g. 'PK', 'no repeats' or '85 rows / 50 distinct'."""
     if col is None or col.get('rows') is None:
         return ''
     if col.get('is_primary_key'):
-        s = 'unique, PK'
+        s = 'PK'
     elif col['unique']:
-        s = 'unique'
+        s = 'no repeats'
     else:
         s = f"{col['rows']} rows / {col['distinct']} distinct"
     if col['nulls']:

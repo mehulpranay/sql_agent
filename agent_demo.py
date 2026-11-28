@@ -78,7 +78,7 @@ General Process:
 
 Crucial Patterns:
 - You need to use your intelligence and reasoning to determine how columns in the database reflect the semantics of the question, then use search_column() to locate them. For instance, "the city Bishopville, SC" may be represented by two columns: T.city = 'Bishopville' AND T.state = 'SC'.
-- Be aware of dirty data in the database. Use 'IS NOT NULL' to filter out missing values.
+- Be aware of dirty data in the database. NULL counts are shown in the schema and column profiles as 'N null'. Use 'IS NOT NULL' only when the question or the logic needs it (e.g. a column you sort, compare or aggregate has NULLs); do not add it by default, because it can drop rows the question expects.
 - MUST construct SQL queries strictly according to the observed values. For example, 'Akiak ' includes a trailing space.
 - Return EXACTLY the columns the question asks for: no more, no fewer, in the order the question mentions them. In your Thought before writing the SQL, list 'Columns to select' as only what the question asks to be returned (e.g. 'list the names' means the name column only).
   - Do NOT add ID or code columns, counts, totals or sort keys to the SELECT just because you used them to join, filter, group or order, or because they appeared in tool results. A count used only to filter or rank belongs in HAVING or ORDER BY, not in the SELECT. Include a count or total only when the question asks for it (e.g. 'how many', 'what is the number of').
@@ -87,6 +87,14 @@ Crucial Patterns:
   - Before you finish, compare the columns of your last ExecuteSQL result with the question. If there are extra or missing columns, fix the SQL and run it again.
 - Use numbers from 0 to 100 to represent percentages. For example, use *100 in SQL if necessary.
 - DO NOT concatenate column in select statement. For example, `SELECT c1 || ' ' || c2` is not allowed. You should SELECT c1, c2 instead.
+
+Reading the schema and column profiles:
+- The counts come from ONE sample database. Your SQL will also be tested on other databases with the same schema but different data, so treat counts as evidence, not guarantees.
+- PK: a declared primary key. Always unique.
+- no repeats: no value repeated in the sample. Not guaranteed elsewhere. Judge from the column's meaning: IDs and codes rarely repeat; names, titles and descriptions often do.
+- N rows / M distinct: the column repeats. Joining on it multiplies rows on the other side.
+- N null: that many NULL values in the sample.
+- When a question asks to list or count things, use these to decide whether a join can duplicate rows and whether the answer should be deduplicated.
 
 Remember:
 - DO NOT fabricate column names. Column names must be based on actual observation.
@@ -107,7 +115,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_column",
-            "description": "Search for relevant columns in the database based on semantic meaning. Use this to find which columns are related to concepts in the question. Returns up to 5 most relevant columns per query term, and corresponding tables, data types, and sample statistics.",
+            "description": "Search for relevant columns in the database based on semantic meaning. Use this to find which columns are related to concepts in the question. Returns up to 5 most relevant columns per query term, and corresponding tables, data types, sample statistics, and a 'profile' (PK / no repeats / row and distinct counts / nulls, measured on one sample database).",
             "parameters": {
                 "type": "object",
                 "properties": {
