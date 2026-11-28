@@ -1,0 +1,72 @@
+{
+ "idx": 526,
+ "question": "What are the names and ids of every course with less than 2 sections?",
+ "gold_sql": "SELECT T1.course_name ,  T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_id HAVING count(*)  <=  2",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need course names/ids and section counts. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "course id",
+     "section"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\", 'profile': 'no repeats, 15 rows'}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\", 'profile': '15 rows, 10 distinct'}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}], 'course id': [{'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}, {'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]', 'profile': '15 rows, 10 distinct'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [0, 96, 76]', 'profile': '15 rows, 9 distinct'}], 'section': [{'column': 'section_description', 'format': 'text', 'table': 'Sections', 'statistics': \"e.g: ['non', 'voluptatem', 'qui']\", 'profile': '15 rows, 13 distinct'}, {'column': 'section_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'section_name', 'format': 'text', 'table': 'Sections', 'statistics': \"e.g: ['a', 'b', 'c']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_details', 'format': 'text', 'table': 'Sections', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need Courses.course_name, Courses.course_id, and count sections from Sections. Courses has 15 rows, Sections.course_id has 11 distinct \u2014 so some courses have no sections. \"Less than 2 sections\" means count < 2, including 0. I'll use LEFT JOIN and HAVING COUNT < 2.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT c.course_name, c.course_id FROM Courses c LEFT JOIN Sections s ON c.course_id = s.course_id GROUP BY c.course_id, c.course_name HAVING COUNT(s.section_id) < 2"
+   },
+   "observation": "[('math', 2), ('os', 3), ('en', 4), ('la', 6), ('cal', 7), ('dl', 9), ('ml', 10), ('ai', 11), ('db', 12), ('rs', 13)]....11 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned courses with fewer than 2 sections. The result is complete.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:20:43+00:00",
+   "prompt_tokens": 6654,
+   "cache_hit": 6272,
+   "cache_miss": 382,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000115116
+  },
+  {
+   "time_utc": "2026-11-28T08:20:44+00:00",
+   "prompt_tokens": 7495,
+   "cache_hit": 6656,
+   "cache_miss": 839,
+   "completion_tokens": 158,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000240618
+  },
+  {
+   "time_utc": "2026-11-28T08:20:45+00:00",
+   "prompt_tokens": 7734,
+   "cache_hit": 7552,
+   "cache_miss": 182,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.2156e-05
+  }
+ ],
+ "error": null
+}

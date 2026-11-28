@@ -1,0 +1,71 @@
+{
+ "idx": 362,
+ "question": "What are the details for the paragraph that includes the text 'Korea'?",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the Paragraphs table columns and the text column containing 'Korea'.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text content",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text content': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\", 'profile': '15 rows, 14 distinct'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]', 'profile': 'PK, 15 rows'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\", 'profile': '15 rows, 10 distinct'}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\", 'profile': '15 rows, 14 distinct'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]', 'profile': 'PK, 15 rows'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for \"details\" of the paragraph containing 'Korea'. The Paragraphs table has Paragraph_ID, Document_ID, Paragraph_Text, Other_Details. \"Details\" likely means all columns of the paragraph row. Let me select all paragraph columns for the matching row.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Paragraph_ID, Document_ID, Paragraph_Text, Other_Details FROM Paragraphs WHERE Paragraph_Text LIKE '%Korea%'"
+   },
+   "observation": "[(7, 2394, 'Korea', None), (510442723, 2394, 'Korea', None)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: Two paragraphs contain 'Korea'. The question asks for \"the paragraph\" (singular) that includes the text 'Korea'. Both rows have Paragraph_Text exactly 'Korea'. The question asks for details of the paragraph \u2014 I'll return all paragraph columns for the matching rows.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:37:33+00:00",
+   "prompt_tokens": 6417,
+   "cache_hit": 6272,
+   "cache_miss": 145,
+   "completion_tokens": 64,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8966e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:37:34+00:00",
+   "prompt_tokens": 7010,
+   "cache_hit": 6784,
+   "cache_miss": 226,
+   "completion_tokens": 121,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000126852
+  },
+  {
+   "time_utc": "2026-11-28T08:37:35+00:00",
+   "prompt_tokens": 7171,
+   "cache_hit": 6912,
+   "cache_miss": 259,
+   "completion_tokens": 78,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000106386
+  }
+ ],
+ "error": null
+}

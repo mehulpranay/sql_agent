@@ -1,0 +1,93 @@
+{
+ "idx": 750,
+ "question": "What is the number of distinct continents where Chinese is spoken?",
+ "gold_sql": "SELECT COUNT( DISTINCT Continent) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Chinese\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for continent and language.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "continent",
+     "language"
+    ]
+   },
+   "observation": "{'continent': [{'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]', 'profile': '239 rows, 238 distinct'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]', 'profile': 'no repeats, 239 rows, 7 null'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Continent and countrylanguage.Language. Let me verify the Chinese language value.",
+   "tool": "search_value",
+   "args": {
+    "column": "Language",
+    "query": "Chinese",
+    "table": "countrylanguage"
+   },
+   "observation": "[{'contents': 'Canton Chinese', 'table': 'countrylanguage', 'column': 'Language'}, {'contents': 'Chinese', 'table': 'countrylanguage', 'column': 'Language'}, {'contents': 'Mandarin Chinese', 'table': 'countrylanguage', 'column': 'Language'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The question asks for \"Chinese\" specifically. There are variants but the exact value 'Chinese' exists. I'll count distinct continents where Language = 'Chinese'.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(DISTINCT country.Continent) FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE countrylanguage.Language = 'Chinese'"
+   },
+   "observation": "[(4,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The answer is 4 distinct continents where Chinese is spoken.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:40:27+00:00",
+   "prompt_tokens": 6373,
+   "cache_hit": 6144,
+   "cache_miss": 229,
+   "completion_tokens": 53,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.4582e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:40:28+00:00",
+   "prompt_tokens": 6967,
+   "cache_hit": 6400,
+   "cache_miss": 567,
+   "completion_tokens": 90,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00015825
+  },
+  {
+   "time_utc": "2026-11-28T08:40:29+00:00",
+   "prompt_tokens": 7133,
+   "cache_hit": 6912,
+   "cache_miss": 221,
+   "completion_tokens": 101,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011448599999999999
+  },
+  {
+   "time_utc": "2026-11-28T08:40:30+00:00",
+   "prompt_tokens": 7250,
+   "cache_hit": 7040,
+   "cache_miss": 210,
+   "completion_tokens": 33,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.242e-05
+  }
+ ],
+ "error": null
+}

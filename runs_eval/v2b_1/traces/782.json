@@ -1,0 +1,72 @@
+{
+ "idx": 782,
+ "question": "What are the codes of the countries that do not speak English and whose government forms are not Republic?",
+ "gold_sql": "SELECT Code FROM country WHERE GovernmentForm != \"Republic\" EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for country code, language, and government form.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language",
+     "government form"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\", 'profile': 'no repeats, 239 rows'}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': '4079 rows, 232 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}], 'government form': [{'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]', 'profile': '239 rows, 88 distinct, 47 null'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'GNPOld', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [793.0, 7984.0, 2500.0]', 'profile': 'no repeats, 239 rows, 61 null'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Code, country.GovernmentForm, and countrylanguage.Language. Countries that do NOT speak English means no English language entry. I'll use NOT IN subquery.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Code FROM country WHERE GovernmentForm <> 'Republic' AND Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')"
+   },
+   "observation": "[('AFG',), ('AND',), ('ARE',), ('ARG',), ('ATA',), ('ATF',), ('AUT',), ('AZE',), ('BEL',), ('BHS',)]....69 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the country codes correctly.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:24:01+00:00",
+   "prompt_tokens": 6381,
+   "cache_hit": 6144,
+   "cache_miss": 237,
+   "completion_tokens": 61,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.0582e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:24:02+00:00",
+   "prompt_tokens": 7264,
+   "cache_hit": 6400,
+   "cache_miss": 864,
+   "completion_tokens": 101,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00020939999999999997
+  },
+  {
+   "time_utc": "2026-11-28T08:24:03+00:00",
+   "prompt_tokens": 7431,
+   "cache_hit": 7296,
+   "cache_miss": 135,
+   "completion_tokens": 29,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 5.9538000000000005e-05
+  }
+ ],
+ "error": null
+}

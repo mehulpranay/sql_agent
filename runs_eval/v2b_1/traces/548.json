@@ -1,0 +1,64 @@
+{
+ "idx": 548,
+ "question": "What is the name of the course with the most students enrolled?",
+ "gold_sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find course name and enrollment counts. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "student enrollment",
+     "course enrollment count"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\", 'profile': 'no repeats, 15 rows'}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\", 'profile': '15 rows, 10 distinct'}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}], 'student enrollment': [{'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]', 'profile': '15 rows, 8 distinct'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'other_details', 'format': 'text', 'table': 'Student_Enrolment', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}], 'course enrollment count': [{'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]', 'profile': '15 rows, 10 distinct'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}, {'column': 'other_details', 'format': 'text', 'table': 'Semesters', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Course name is Courses.course_name. Enrollment is in Student_Enrolment_Courses which links to Courses via course_id. Each row in Student_Enrolment_Courses represents a student enrolled in a course. I'll count enrollments per course and pick the max.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT c.course_name FROM Courses c JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id, c.course_name ORDER BY COUNT(*) DESC LIMIT 1"
+   },
+   "observation": "[('math',)]",
+   "sql_status": "Successful"
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:21:11+00:00",
+   "prompt_tokens": 6651,
+   "cache_hit": 6400,
+   "cache_miss": 251,
+   "completion_tokens": 67,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.704999999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:21:12+00:00",
+   "prompt_tokens": 7501,
+   "cache_hit": 6656,
+   "cache_miss": 845,
+   "completion_tokens": 140,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00023071799999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:21:13+00:00",
+   "prompt_tokens": 7657,
+   "cache_hit": 7424,
+   "cache_miss": 233,
+   "completion_tokens": 11,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.3822e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,71 @@
+{
+ "idx": 752,
+ "question": "What are the regions that use English or Dutch?",
+ "gold_sql": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" OR T2.Language  =  \"Dutch\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the region column in the country table and the language column in countrylanguage.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "region",
+     "language"
+    ]
+   },
+   "observation": "{'region': [{'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]', 'profile': '239 rows, 238 distinct'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\", 'profile': '4079 rows, 1367 distinct'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.Region and countrylanguage.Language, joined via CountryCode = Code. The question asks for regions that use English or Dutch.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT country.Region FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE countrylanguage.Language IN ('English', 'Dutch')"
+   },
+   "observation": "[('Caribbean',), ('Polynesia',), ('Australia and New Zealand',), ('Western Europe',), ('Middle East',), ('Central America',), ('North America',), ('Southeast Asia',), ('Nordic Countries',), ('South America',)]....20 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the distinct regions that use English or Dutch.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:23:10+00:00",
+   "prompt_tokens": 6371,
+   "cache_hit": 6144,
+   "cache_miss": 227,
+   "completion_tokens": 62,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.968199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:23:11+00:00",
+   "prompt_tokens": 6976,
+   "cache_hit": 6400,
+   "cache_miss": 576,
+   "completion_tokens": 98,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00016439999999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:23:12+00:00",
+   "prompt_tokens": 7151,
+   "cache_hit": 6912,
+   "cache_miss": 239,
+   "completion_tokens": 33,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.6386e-05
+  }
+ ],
+ "error": null
+}

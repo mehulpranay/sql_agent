@@ -1,0 +1,73 @@
+{
+ "idx": 784,
+ "question": "Which cities are in European countries where English is not the official language?",
+ "gold_sql": "SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode  =  T1.Code WHERE T1.Continent  =  'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code  =  T4.CountryCode WHERE T4.IsOfficial  =  'T' AND T4.Language  =  'English')",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for city name, country continent, and language official status.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "city name",
+     "country continent",
+     "language name",
+     "official language status"
+    ]
+   },
+   "observation": "{'city name': [{'column': 'Name', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabul', 'Qandahar', 'Herat']\", 'profile': '4079 rows, 4001 distinct'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]', 'profile': '4079 rows, 3897 distinct'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\", 'profile': '4079 rows, 1367 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': '4079 rows, 232 distinct'}, {'column': 'ID', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [129, 1, 2]', 'profile': 'PK, 4079 rows'}], 'country continent': [{'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]', 'profile': '239 rows, 238 distinct'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}], 'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}], 'official language status': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have all needed columns. Columns to select: city.Name. Filter: country.Continent = 'Europe', and country must NOT have English as official language. I'll use NOT EXISTS for the English official language condition.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT city.Name FROM city JOIN country ON city.CountryCode = country.Code WHERE country.Continent = 'Europe' AND NOT EXISTS (SELECT 1 FROM countrylanguage cl WHERE cl.CountryCode = country.Code AND cl.Language = 'English' AND cl.IsOfficial = 'T')"
+   },
+   "observation": "[('Tirana',), ('Andorra la Vella',), ('Wien',), ('Graz',), ('Linz',), ('Salzburg',), ('Innsbruck',), ('Klagenfurt',), ('Antwerpen',), ('Gent',)]....755 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 755 cities. The result is correct.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:41:25+00:00",
+   "prompt_tokens": 6375,
+   "cache_hit": 6144,
+   "cache_miss": 231,
+   "completion_tokens": 71,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.5682e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:41:26+00:00",
+   "prompt_tokens": 7527,
+   "cache_hit": 6400,
+   "cache_miss": 1127,
+   "completion_tokens": 139,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00027164999999999996
+  },
+  {
+   "time_utc": "2026-11-28T08:41:27+00:00",
+   "prompt_tokens": 7744,
+   "cache_hit": 7552,
+   "cache_miss": 192,
+   "completion_tokens": 33,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.1256e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,71 @@
+{
+ "idx": 780,
+ "question": "What are the country codes of countries where people use languages other than English?",
+ "gold_sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE LANGUAGE != \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need country codes from countrylanguage where language is not English. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language name"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\", 'profile': 'no repeats, 239 rows'}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': '4079 rows, 232 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}], 'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need distinct CountryCode from countrylanguage where Language != 'English'. Columns to select: CountryCode only.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE Language <> 'English'"
+   },
+   "observation": "[('ABW',), ('AFG',), ('AGO',), ('ALB',), ('AND',), ('ANT',), ('ARE',), ('ARG',), ('ARM',), ('ASM',)]....223 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the distinct country codes where a language other than English is used. This answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:50:50+00:00",
+   "prompt_tokens": 6376,
+   "cache_hit": 6144,
+   "cache_miss": 232,
+   "completion_tokens": 65,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.2232e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:50:51+00:00",
+   "prompt_tokens": 6986,
+   "cache_hit": 6400,
+   "cache_miss": 586,
+   "completion_tokens": 73,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00015089999999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:50:52+00:00",
+   "prompt_tokens": 7125,
+   "cache_hit": 6912,
+   "cache_miss": 213,
+   "completion_tokens": 42,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.788599999999999e-05
+  }
+ ],
+ "error": null
+}

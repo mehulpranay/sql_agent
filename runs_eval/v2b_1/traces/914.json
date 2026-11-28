@@ -1,0 +1,64 @@
+{
+ "idx": 914,
+ "question": "Find the average grade of all students who have some friends.",
+ "gold_sql": "SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the average grade of students who have at least one friend. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student grade",
+     "student id",
+     "friend relationship"
+    ]
+   },
+   "observation": "{'student grade': [{'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]', 'profile': 'PK, 16 rows'}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]', 'profile': 'PK, 16 rows'}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}], 'friend relationship': [{'column': 'friend_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1381, 1689, 1709]', 'profile': '20 rows, 15 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need the average grade of students who have at least one friend. A student \"has some friends\" if their ID appears as student_id in Friend. I'll use a subquery to avoid duplicate rows.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(grade) FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend)"
+   },
+   "observation": "[(10.428571428571429,)]",
+   "sql_status": "Successful"
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:25:15+00:00",
+   "prompt_tokens": 6408,
+   "cache_hit": 6272,
+   "cache_miss": 136,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.241599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:25:16+00:00",
+   "prompt_tokens": 7278,
+   "cache_hit": 6400,
+   "cache_miss": 878,
+   "completion_tokens": 98,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.0002097
+  },
+  {
+   "time_utc": "2026-11-28T08:25:17+00:00",
+   "prompt_tokens": 7398,
+   "cache_hit": 7168,
+   "cache_miss": 230,
+   "completion_tokens": 25,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.1004e-05
+  }
+ ],
+ "error": null
+}

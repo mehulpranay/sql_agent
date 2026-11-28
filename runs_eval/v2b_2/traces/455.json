@@ -1,0 +1,72 @@
+{
+ "idx": 455,
+ "question": "List the first and last name of all players in the order of birth date.",
+ "gold_sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the columns for player first name, last name, and birth date.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player first name",
+     "player last name",
+     "birth date"
+    ]
+   },
+   "observation": "{'player first name': [{'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}], 'player last name': [{'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}], 'birth date': [{'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]', 'profile': '278 rows, 3 distinct'}, {'column': 'ranking_date', 'format': 'time', 'table': 'rankings', 'statistics': 'e.g: [20000101, 20000103, 20000110]', 'profile': '510437 rows, 1504 distinct'}, {'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'winner_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [32.0684462697, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 178 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All columns are in the players table. Columns to select: first_name, last_name. Order by birth_date.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT first_name, last_name FROM players ORDER BY birth_date"
+   },
+   "observation": "[('Thelma', 'Long'), ('Pauline', 'Addie'), ('Milly', 'Vagn Nielsen'), ('Vera', 'Johansen'), ('Reiko', 'Miyagi'), ('Louise', 'Brown'), ('Gertrude', 'Moran'), ('Zsuzsa', 'Kormoczy'), ('Peggy', 'Brixhe'), ('Betty', 'Pratt')]....more than 1000 rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the players ordered by birth date. The result is correct.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:37:57+00:00",
+   "prompt_tokens": 6397,
+   "cache_hit": 6144,
+   "cache_miss": 253,
+   "completion_tokens": 69,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.778199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:37:58+00:00",
+   "prompt_tokens": 7327,
+   "cache_hit": 7168,
+   "cache_miss": 159,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.8554e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:37:59+00:00",
+   "prompt_tokens": 7511,
+   "cache_hit": 7296,
+   "cache_miss": 215,
+   "completion_tokens": 36,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.5738e-05
+  }
+ ],
+ "error": null
+}

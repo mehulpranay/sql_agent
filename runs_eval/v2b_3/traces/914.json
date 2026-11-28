@@ -1,0 +1,72 @@
+{
+ "idx": 914,
+ "question": "Find the average grade of all students who have some friends.",
+ "gold_sql": "SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the average grade of students who have at least one friend. Let me look at the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student grade",
+     "student id",
+     "friend relationship"
+    ]
+   },
+   "observation": "{'student grade': [{'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]', 'profile': 'PK, 16 rows'}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]', 'profile': 'PK, 16 rows'}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}], 'friend relationship': [{'column': 'friend_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1381, 1689, 1709]', 'profile': '20 rows, 15 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need Highschooler.grade and Friend.student_id. A student \"has some friends\" means their ID appears in Friend.student_id. I'll use a subquery to avoid duplicate rows from the join.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(grade) FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend)"
+   },
+   "observation": "[(10.428571428571429,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The average grade of all students who have some friends is 10.43.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:51:58+00:00",
+   "prompt_tokens": 6408,
+   "cache_hit": 6272,
+   "cache_miss": 136,
+   "completion_tokens": 73,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.301599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:51:59+00:00",
+   "prompt_tokens": 7279,
+   "cache_hit": 7040,
+   "cache_miss": 239,
+   "completion_tokens": 100,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011697
+  },
+  {
+   "time_utc": "2026-11-28T08:52:00+00:00",
+   "prompt_tokens": 7401,
+   "cache_hit": 7168,
+   "cache_miss": 233,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8654e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,70 @@
+{
+ "idx": 16,
+ "question": "What is the average and the maximum capacity of all stadiums?",
+ "gold_sql": "SELECT avg(capacity) ,  max(capacity) FROM stadium",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need stadium capacity column.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "stadium capacity"
+    ]
+   },
+   "observation": "[{'column': 'Capacity', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [10104, 11998, 2000]', 'profile': 'no repeats, 9 rows'}, {'column': 'Location', 'format': 'text', 'table': 'stadium', 'statistics': \"e.g: ['Raith Rovers', 'Ayr United', 'East Fife']\", 'profile': 'no repeats, 9 rows'}, {'column': 'Highest', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [4812, 2363, 1980]', 'profile': 'no repeats, 9 rows'}, {'column': 'Stadium_ID', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 9 rows'}, {'column': 'Average', 'format': 'number', 'table': 'stadium', 'statistics': 'e.g: [2106, 1477, 864]', 'profile': 'no repeats, 9 rows'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: stadium.Capacity is the column. Compute average and max.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(Capacity), MAX(Capacity) FROM stadium"
+   },
+   "observation": "[(10621.666666666666, 52500)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "The average capacity of all stadiums is 10,621.67 and the maximum capacity is 52,500.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:15:38+00:00",
+   "prompt_tokens": 6403,
+   "cache_hit": 2048,
+   "cache_miss": 4355,
+   "completion_tokens": 48,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.0006881939999999999
+  },
+  {
+   "time_utc": "2026-11-28T08:16:33+00:00",
+   "prompt_tokens": 6724,
+   "cache_hit": 6400,
+   "cache_miss": 324,
+   "completion_tokens": 61,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.0001044
+  },
+  {
+   "time_utc": "2026-11-28T08:16:34+00:00",
+   "prompt_tokens": 6810,
+   "cache_hit": 6656,
+   "cache_miss": 154,
+   "completion_tokens": 43,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.886799999999999e-05
+  }
+ ],
+ "error": null
+}

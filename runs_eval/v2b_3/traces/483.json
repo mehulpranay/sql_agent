@@ -1,0 +1,97 @@
+{
+ "idx": 483,
+ "question": "Find the name and rank of the 3 youngest winners across all matches.",
+ "gold_sql": "SELECT DISTINCT winner_name ,  winner_rank FROM matches ORDER BY winner_age LIMIT 3",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for player name, birth date/age, and rank.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player name",
+     "player birth date",
+     "player age",
+     "player rank"
+    ]
+   },
+   "observation": "{'player name': [{'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}], 'player birth date': [{'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}], 'player age': [{'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'loser_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [24.626967830300003, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 259 distinct'}], 'player rank': [{'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'ranking', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [3, 4, 28]', 'profile': '510437 rows, 1491 distinct'}, {'column': 'ranking_points', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [4378, 3021, 960]', 'profile': '510437 rows, 3740 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need player name (first_name, last_name), birth_date (youngest = latest birth_date), and rank. The rank could come from matches.winner_rank or rankings.ranking. Since the question asks about winners across matches, winner_rank in matches is most directly relevant. Let me check the matches table columns and the ranking column.\n\nColumns to select: first_name, last_name, rank. Youngest = highest birth_date. Let me use matches.winner_rank since it's the rank at the match. But \"rank\" could also be current ranking. Let me check matches columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "winner rank",
+     "winner id",
+     "match winner"
+    ]
+   },
+   "observation": "{'winner rank': [{'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_rank_points', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [12040, 4370, 3715]', 'profile': '278 rows, 172 distinct'}, {'column': 'loser_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [4, 6, 9]', 'profile': '278 rows, 52 distinct'}, {'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_seed', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 5, 8]', 'profile': '278 rows, 25 distinct'}], 'winner id': [{'column': 'winner_id', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [200033, 201520, 201493]', 'profile': '278 rows, 38 distinct'}, {'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_seed', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 5, 8]', 'profile': '278 rows, 25 distinct'}, {'column': 'winner_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Serena Williams', 'Petra Kvitova', 'Angelique Kerber']\", 'profile': '278 rows, 38 distinct'}], 'match winner': [{'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_hand', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['R', 'L']\", 'profile': '278 rows, 2 distinct'}, {'column': 'winner_ht', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [175, 183, 173]', 'profile': '278 rows, 21 distinct'}, {'column': 'winner_ioc', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['USA', 'CZE', 'GER']\", 'profile': '278 rows, 21 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The matches table has winner_id, winner_rank, winner_name. I'll join matches to players to get birth_date, and use winner_rank as the rank. The 3 youngest winners = those with the latest birth_date. I need distinct winners. Let me get name and rank.\n\nColumns to select: first_name, last_name, winner_rank. Youngest = max birth_date. I'll join matches.winner_id = players.player_id.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT p.first_name, p.last_name, m.winner_rank\nFROM matches m\nJOIN players p ON m.winner_id = p.player_id\nGROUP BY p.player_id\nORDER BY p.birth_date DESC\nLIMIT 3"
+   },
+   "observation": "[('Madison', 'Keys', 17), ('Elina', 'Svitolina', 16), ('Garbine', 'Muguruza', 4)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the 3 youngest winners with their names and ranks. This answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:47:34+00:00",
+   "prompt_tokens": 6396,
+   "cache_hit": 6144,
+   "cache_miss": 252,
+   "completion_tokens": 71,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.883199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:47:35+00:00",
+   "prompt_tokens": 7593,
+   "cache_hit": 6400,
+   "cache_miss": 1193,
+   "completion_tokens": 171,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00030075
+  },
+  {
+   "time_utc": "2026-11-28T08:47:37+00:00",
+   "prompt_tokens": 8530,
+   "cache_hit": 7680,
+   "cache_miss": 850,
+   "completion_tokens": 180,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00025854
+  },
+  {
+   "time_utc": "2026-11-28T08:47:37+00:00",
+   "prompt_tokens": 8758,
+   "cache_hit": 8576,
+   "cache_miss": 182,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.702800000000001e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,48 @@
+{
+ "idx": 967,
+ "question": "Count the number of dogs that went through a treatment.",
+ "gold_sql": "SELECT count(DISTINCT dog_id) FROM Treatments",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to count dogs that have treatments. The Treatments table has dog_id referencing Dogs. I'll count distinct dogs that appear in Treatments.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(DISTINCT dog_id) FROM Treatments"
+   },
+   "observation": "[(9,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The result is 9 distinct dogs that went through a treatment.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:43:20+00:00",
+   "prompt_tokens": 6481,
+   "cache_hit": 6272,
+   "cache_miss": 209,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.5166e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:43:21+00:00",
+   "prompt_tokens": 6572,
+   "cache_hit": 6400,
+   "cache_miss": 172,
+   "completion_tokens": 34,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.54e-05
+  }
+ ],
+ "error": null
+}

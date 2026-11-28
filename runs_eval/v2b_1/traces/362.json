@@ -1,0 +1,93 @@
+{
+ "idx": 362,
+ "question": "What are the details for the paragraph that includes the text 'Korea'?",
+ "gold_sql": "SELECT Other_Details FROM Paragraphs WHERE paragraph_text  =  'Korea'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the Paragraphs table columns and the text column containing 'Korea'.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "paragraph text content",
+     "paragraph details"
+    ]
+   },
+   "observation": "{'paragraph text content': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\", 'profile': '15 rows, 14 distinct'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]', 'profile': 'PK, 15 rows'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\", 'profile': '15 rows, 10 distinct'}], 'paragraph details': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\", 'profile': '15 rows, 14 distinct'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]', 'profile': 'PK, 15 rows'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for \"details\" of the paragraph containing 'Korea'. The Paragraphs table has Paragraph_ID, Paragraph_Text, Other_Details, Document_ID. Let me check the actual value for 'Korea'.",
+   "tool": "search_value",
+   "args": {
+    "column": "Paragraph_Text",
+    "query": "Korea",
+    "table": "Paragraphs"
+   },
+   "observation": "[{'contents': 'Korea', 'table': 'Paragraphs', 'column': 'Paragraph_Text'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The value is exactly 'Korea'. The question asks for \"details\" of the paragraph. I'll return all columns of the Paragraphs row for that paragraph.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Paragraph_ID, Paragraph_Text, Other_Details, Document_ID FROM Paragraphs WHERE Paragraph_Text = 'Korea'"
+   },
+   "observation": "[(7, 'Korea', None, 2394), (510442723, 'Korea', None, 2394)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: There are two paragraphs with text 'Korea'. The question asks for \"the paragraph\" (singular) but there are two. I'll return both rows with their details.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:19:11+00:00",
+   "prompt_tokens": 6417,
+   "cache_hit": 6272,
+   "cache_miss": 145,
+   "completion_tokens": 64,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8966e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:19:12+00:00",
+   "prompt_tokens": 7010,
+   "cache_hit": 6400,
+   "cache_miss": 610,
+   "completion_tokens": 119,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018209999999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:19:13+00:00",
+   "prompt_tokens": 7164,
+   "cache_hit": 6912,
+   "cache_miss": 252,
+   "completion_tokens": 96,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000116136
+  },
+  {
+   "time_utc": "2026-11-28T08:19:14+00:00",
+   "prompt_tokens": 7300,
+   "cache_hit": 7040,
+   "cache_miss": 260,
+   "completion_tokens": 56,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.372e-05
+  }
+ ],
+ "error": null
+}

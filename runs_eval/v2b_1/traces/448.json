@@ -1,0 +1,100 @@
+{
+ "idx": 448,
+ "question": "What are the names of players who won in both 2013 and 2016?",
+ "gold_sql": "SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find player names and match winner/year info. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player name",
+     "match winner",
+     "match year",
+     "match date"
+    ]
+   },
+   "observation": "{'player name': [{'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}], 'match winner': [{'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_hand', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['R', 'L']\", 'profile': '278 rows, 2 distinct'}, {'column': 'winner_ht', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [175, 183, 173]', 'profile': '278 rows, 21 distinct'}, {'column': 'winner_ioc', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['USA', 'CZE', 'GER']\", 'profile': '278 rows, 21 distinct'}], 'match year': [{'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]', 'profile': '278 rows, 3 distinct'}, {'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'winner_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [32.0684462697, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 178 distinct'}, {'column': 'loser_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [24.626967830300003, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 259 distinct'}, {'column': 'score', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['6-2 6-4', '6-2 6-3', '6-3 6-1']\", 'profile': '278 rows, 157 distinct'}], 'match date': [{'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]', 'profile': '278 rows, 3 distinct'}, {'column': 'minutes', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [82, 72, 64]', 'profile': '278 rows, 113 distinct'}, {'column': 'score', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['6-2 6-4', '6-2 6-3', '6-3 6-1']\", 'profile': '278 rows, 157 distinct'}, {'column': 'match_num', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [297, 296, 295]', 'profile': '278 rows, 64 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have players.first_name, players.last_name, matches.winner_id, matches.year. I need players who won in both 2013 and 2016. Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "start": [
+     "players.first_name",
+     "players.last_name"
+    ],
+    "end": [
+     "matches.winner_id",
+     "matches.year"
+    ]
+   },
+   "observation": "[('players.first_name', 'matches.winner_id', 'players.first_name <-> players.player_id = matches.winner_id'), ('players.first_name', 'matches.year', 'players.first_name <-> players.player_id = matches.loser_id <-> matches.year'), ('players.last_name', 'matches.winner_id', 'players.last_name <-> players.player_id = matches.winner_id'), ('players.last_name', 'matches.year', 'players.last_name <-> players.player_id = matches.loser_id <-> matches.year')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I'll join players to matches on winner_id, filter year in (2013, 2016), group by player, and require both years present.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT p.first_name, p.last_name\nFROM players p\nJOIN matches m ON p.player_id = m.winner_id\nWHERE m.year IN (2013, 2016)\nGROUP BY p.player_id, p.first_name, p.last_name\nHAVING COUNT(DISTINCT m.year) = 2"
+   },
+   "observation": "[('Serena', 'Williams'), ('Victoria', 'Azarenka'), ('Angelique', 'Kerber'), ('Sara', 'Errani'), ('Petra', 'Kvitova')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The query returned the players who won matches in both 2013 and 2016.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:19:34+00:00",
+   "prompt_tokens": 6399,
+   "cache_hit": 6144,
+   "cache_miss": 255,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.9882e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:19:35+00:00",
+   "prompt_tokens": 7589,
+   "cache_hit": 6400,
+   "cache_miss": 1189,
+   "completion_tokens": 114,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00026595
+  },
+  {
+   "time_utc": "2026-11-28T08:19:37+00:00",
+   "prompt_tokens": 7824,
+   "cache_hit": 7680,
+   "cache_miss": 144,
+   "completion_tokens": 134,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012503999999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:19:38+00:00",
+   "prompt_tokens": 8011,
+   "cache_hit": 7808,
+   "cache_miss": 203,
+   "completion_tokens": 39,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7274e-05
+  }
+ ],
+ "error": null
+}

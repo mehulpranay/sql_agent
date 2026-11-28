@@ -1,0 +1,70 @@
+{
+ "idx": 901,
+ "question": "What are the names of high schoolers who both have friends and are liked?",
+ "gold_sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need names of high schoolers who appear as student_id in Friend (have friends) AND as liked_id in Likes (are liked). Let me find the name column.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "highschooler name"
+    ]
+   },
+   "observation": "[{'column': 'name', 'format': 'text', 'table': 'Highschooler', 'statistics': \"e.g: ['Jordan', 'Gabriel', 'Tiffany']\", 'profile': '16 rows, 14 distinct'}, {'column': 'grade', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [9, 10, 11]', 'profile': '16 rows, 4 distinct'}, {'column': 'ID', 'format': 'number', 'table': 'Highschooler', 'statistics': 'e.g: [1025, 1101, 1247]', 'profile': 'PK, 16 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Friend', 'statistics': 'e.g: [1101, 1247, 1304]', 'profile': 'PK, 20 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Likes', 'statistics': 'e.g: [1025, 1247, 1316]', 'profile': 'PK, 10 rows'}]",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: Highschooler.name. Filter: ID in Friend.student_id (has friends) AND ID in Likes.liked_id (is liked).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT h.name FROM Highschooler h WHERE h.ID IN (SELECT student_id FROM Friend) AND h.ID IN (SELECT liked_id FROM Likes)"
+   },
+   "observation": "[('Haley',), ('Alexis',), ('Jordan',), ('Kris',), ('Jessica',), ('Gabriel',), ('Cassandra',), ('Kyle',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the names of high schoolers who both have friends and are liked.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:25:12+00:00",
+   "prompt_tokens": 6412,
+   "cache_hit": 6272,
+   "cache_miss": 140,
+   "completion_tokens": 78,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.6616e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:25:13+00:00",
+   "prompt_tokens": 6759,
+   "cache_hit": 6400,
+   "cache_miss": 359,
+   "completion_tokens": 98,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013185
+  },
+  {
+   "time_utc": "2026-11-28T08:25:14+00:00",
+   "prompt_tokens": 6907,
+   "cache_hit": 6656,
+   "cache_miss": 251,
+   "completion_tokens": 38,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.041799999999999e-05
+  }
+ ],
+ "error": null
+}

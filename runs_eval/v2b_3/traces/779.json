@@ -1,0 +1,71 @@
+{
+ "idx": 779,
+ "question": "Return the country codes for countries that do not speak English.",
+ "gold_sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find country codes for countries that do NOT speak English. This means countries where no language is English. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country code",
+     "language name"
+    ]
+   },
+   "observation": "{'country code': [{'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}, {'column': 'Code2', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['AW', 'AF', 'AO']\", 'profile': 'no repeats, 239 rows'}, {'column': 'CountryCode', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': '4079 rows, 232 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}], 'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country codes from country table where the country does NOT speak English. \"Do not speak English\" means the country has no English entry in countrylanguage. I'll use NOT IN with a subquery.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Code FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')"
+   },
+   "observation": "[('AFG',), ('AGO',), ('ALB',), ('AND',), ('ARE',), ('ARG',), ('ARM',), ('ATA',), ('ATF',), ('AUT',)]....179 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 179 country codes for countries that do not speak English. This correctly answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:50:47+00:00",
+   "prompt_tokens": 6373,
+   "cache_hit": 6144,
+   "cache_miss": 229,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.7782e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:50:48+00:00",
+   "prompt_tokens": 6993,
+   "cache_hit": 6400,
+   "cache_miss": 593,
+   "completion_tokens": 100,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00016815
+  },
+  {
+   "time_utc": "2026-11-28T08:50:49+00:00",
+   "prompt_tokens": 7159,
+   "cache_hit": 6912,
+   "cache_miss": 247,
+   "completion_tokens": 42,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.298600000000001e-05
+  }
+ ],
+ "error": null
+}

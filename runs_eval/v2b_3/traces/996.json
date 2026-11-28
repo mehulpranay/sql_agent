@@ -1,0 +1,71 @@
+{
+ "idx": 996,
+ "question": "What are all the possible breed type and size type combinations?",
+ "gold_sql": "SELECT DISTINCT breed_code ,  size_code FROM dogs",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find breed type and size type columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "breed type",
+     "size type"
+    ]
+   },
+   "observation": "{'breed type': [{'column': 'breed_code', 'format': 'text', 'table': 'Breeds', 'statistics': \"e.g: ['BUL', 'ESK', 'HUS']\", 'profile': 'PK, 3 rows'}, {'column': 'breed_name', 'format': 'text', 'table': 'Breeds', 'statistics': \"e.g: ['Eskimo', 'Husky', 'Bulldog']\", 'profile': 'no repeats, 3 rows'}, {'column': 'breed_code', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['ESK', 'BUL', 'HUS']\", 'profile': '15 rows, 3 distinct'}, {'column': 'gender', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['1', '0']\", 'profile': '15 rows, 2 distinct'}, {'column': 'date_of_birth', 'format': 'time', 'table': 'Dogs', 'statistics': \"e.g: ['2012-01-27 05:11:53', '2013-02-13 05:15:21', '2008-05-19 15:54:49']\", 'profile': 'no repeats, 15 rows'}], 'size type': [{'column': 'size_code', 'format': 'text', 'table': 'Sizes', 'statistics': \"e.g: ['LGE', 'MED', 'SML']\", 'profile': 'PK, 3 rows'}, {'column': 'size_description', 'format': 'text', 'table': 'Sizes', 'statistics': \"e.g: ['Small', 'Medium', 'Large']\", 'profile': 'no repeats, 3 rows'}, {'column': 'size_code', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['LGE', 'MED', 'SML']\", 'profile': '15 rows, 3 distinct'}, {'column': 'charge_type', 'format': 'text', 'table': 'Charges', 'statistics': \"e.g: ['Daily Accommodation', 'Drugs', 'Health Check']\", 'profile': 'no repeats, 3 rows'}, {'column': 'cell_number', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['(275)939-2435x80863', '889-940-2676', '(369)908-7311x065']\", 'profile': 'no repeats, 15 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for all possible breed type and size type combinations. This is a cross join of Breeds and Sizes. Columns to select: breed_name, size_description.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Breeds.breed_name, Sizes.size_description FROM Breeds CROSS JOIN Sizes"
+   },
+   "observation": "[('Eskimo', 'Small'), ('Eskimo', 'Medium'), ('Eskimo', 'Large'), ('Husky', 'Small'), ('Husky', 'Medium'), ('Husky', 'Large'), ('Bulldog', 'Small'), ('Bulldog', 'Medium'), ('Bulldog', 'Large')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned all 9 breed/size combinations.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:53:19+00:00",
+   "prompt_tokens": 6482,
+   "cache_hit": 6272,
+   "cache_miss": 210,
+   "completion_tokens": 57,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.451599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:53:20+00:00",
+   "prompt_tokens": 7137,
+   "cache_hit": 6912,
+   "cache_miss": 225,
+   "completion_tokens": 92,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000109686
+  },
+  {
+   "time_utc": "2026-11-28T08:53:22+00:00",
+   "prompt_tokens": 7314,
+   "cache_hit": 7168,
+   "cache_miss": 146,
+   "completion_tokens": 32,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.2604e-05
+  }
+ ],
+ "error": null
+}

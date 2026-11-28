@@ -1,0 +1,71 @@
+{
+ "idx": 160,
+ "question": "What is the number of cars with a greater accelerate than the one with the most horsepower?",
+ "gold_sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Accelerate  >  ( SELECT Accelerate FROM CARS_DATA ORDER BY Horsepower DESC LIMIT 1 );",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for acceleration and horsepower.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "acceleration",
+     "horsepower"
+    ]
+   },
+   "observation": "{'acceleration': [{'column': 'Accelerate', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [12.0, 11.5, 11.0]', 'profile': '406 rows, 96 distinct'}, {'column': 'MPG', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['18', '15', '16']\", 'profile': '406 rows, 130 distinct'}, {'column': 'Weight', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [3504, 3693, 3436]', 'profile': '406 rows, 356 distinct'}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]', 'profile': '406 rows, 5 distinct'}, {'column': 'Horsepower', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['130', '165', '150']\", 'profile': '406 rows, 94 distinct'}], 'horsepower': [{'column': 'Horsepower', 'format': 'text', 'table': 'cars_data', 'statistics': \"e.g: ['130', '165', '150']\", 'profile': '406 rows, 94 distinct'}, {'column': 'Cylinders', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [8, 4, 6]', 'profile': '406 rows, 5 distinct'}, {'column': 'Weight', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [3504, 3693, 3436]', 'profile': '406 rows, 356 distinct'}, {'column': 'Maker', 'format': 'text', 'table': 'car_makers', 'statistics': \"e.g: ['amc', 'volkswagen', 'bmw']\", 'profile': 'no repeats, 22 rows'}, {'column': 'Accelerate', 'format': 'number', 'table': 'cars_data', 'statistics': 'e.g: [12.0, 11.5, 11.0]', 'profile': '406 rows, 96 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Both columns are in cars_data. Horsepower is text, so I need to cast it. I need to find the car with the most horsepower, then count cars with greater acceleration than that car's acceleration.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) FROM cars_data WHERE Accelerate > (SELECT Accelerate FROM cars_data ORDER BY CAST(Horsepower AS REAL) DESC LIMIT 1)"
+   },
+   "observation": "[(399,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The result is 399 cars with greater acceleration than the car with the most horsepower.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:18:03+00:00",
+   "prompt_tokens": 6444,
+   "cache_hit": 6272,
+   "cache_miss": 172,
+   "completion_tokens": 55,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.7616e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:18:04+00:00",
+   "prompt_tokens": 7047,
+   "cache_hit": 6400,
+   "cache_miss": 647,
+   "completion_tokens": 110,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018225
+  },
+  {
+   "time_utc": "2026-11-28T08:18:04+00:00",
+   "prompt_tokens": 7173,
+   "cache_hit": 6912,
+   "cache_miss": 261,
+   "completion_tokens": 38,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.268599999999999e-05
+  }
+ ],
+ "error": null
+}

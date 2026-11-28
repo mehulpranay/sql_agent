@@ -1,0 +1,142 @@
+====================================================================================================
+[529] student_transcripts_tracking   (55 database files)
+  gold: SELECT T1.semester_name , T1.semester_id FROM Semesters AS T1 JOIN Student_Enrolment AS T2 ON T1.semester_id = T2.semester_id GROUP BY T1.semester_id ORDER BY count(*) DESC LIMIT 1
+  pred: SELECT s.semester_name, s.semester_id FROM Semesters s JOIN Student_Enrolment se ON s.semester_id = se.semester_id GROUP BY s.semester_id, s.semester_name ORDER BY COUNT(se.student_id) DESC LIMIT 1;
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 23 of 55 database files: student_transcripts_trackingv5080.sqlite, student_transcripts_trackingv50812.sqlite, student_transcripts_trackingv50817.sqlite, student_transcripts_trackingv50821.sqlite, student_transcripts_trackingv508216.sqlite, student_transcripts_trackingv5082452.sqlite ...
+  -- student_transcripts_trackingv5080.sqlite
+     gold 1 rows x 2 cols, pred 1 rows x 2 cols
+     hint: values_differ + tie
+     only in gold (x = how many more times):
+        ('spring 2014', 9737258463)  x1
+     only in pred:
+        ('4', 10)  x1
+  -- student_transcripts_trackingv50812.sqlite
+     gold 1 rows x 2 cols, pred 1 rows x 2 cols
+     hint: values_differ + tie
+     only in gold (x = how many more times):
+        ('3KzN xuVJ', 7446389578)  x1
+     only in pred:
+        ('GD', 2801918556)  x1
+  -- student_transcripts_trackingv50817.sqlite
+     gold 1 rows x 2 cols, pred 1 rows x 2 cols
+     hint: values_differ + tie
+     only in gold (x = how many more times):
+        ('', 8154732499)  x1
+     only in pred:
+        ('8', 848810858)  x1
+====================================================================================================
+[941] dog_kennels   (48 database files)
+  gold: SELECT T1.owner_id , T1.zip_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id = T2.owner_id JOIN Treatments AS T3 ON T2.dog_id = T3.dog_id GROUP BY T1.owner_id ORDER BY sum(T3.cost_of_treatment) DESC LIMIT 1
+  pred: SELECT o.owner_id, o.zip_code FROM Owners o JOIN Dogs d ON o.owner_id = d.owner_id JOIN Treatments t ON d.dog_id = t.dog_id GROUP BY o.owner_id, o.zip_code ORDER BY SUM(t.cost_of_treatment) DESC LIMIT 1
+  original: gold 1 rows, pred 1 rows  <- single-row result on the original (a pass can be luck)
+  fails on 1 of 48 database files: dog_kennelsv508557.sqlite
+  -- dog_kennelsv508557.sqlite
+     gold 1 rows x 2 cols, pred 1 rows x 2 cols
+     hint: values_differ + tie
+     only in gold (x = how many more times):
+        (3501605851, '%West%')  x1
+     only in pred:
+        (348300858, '90RK2Uq')  x1
+====================================================================================================
+[549] student_transcripts_tracking   (55 database files)
+  gold: SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id = T4.student_id
+  pred: SELECT s.last_name FROM Students s JOIN Addresses a ON s.current_address_id = a.address_id LEFT JOIN Student_Enrolment se ON s.student_id = se.student_id WHERE a.state_province_county = 'NorthCarolina' AND se.degree_program_id IS NULL
+  original: gold 2 rows, pred 2 rows
+  fails on 23 of 55 database files: student_transcripts_trackingv50817.sqlite, student_transcripts_trackingv50821.sqlite, student_transcripts_trackingv508216.sqlite, student_transcripts_trackingv50824.sqlite, student_transcripts_trackingv50827.sqlite, student_transcripts_trackingv5083735.sqlite ...
+  -- student_transcripts_trackingv50817.sqlite
+     gold 0 rows x - cols, pred 2 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Anna',)  x1
+        ('1',)  x1
+  -- student_transcripts_trackingv50821.sqlite
+     gold 13 rows x 1 cols, pred 17 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Ward',)  x2
+        ('8',)  x1
+        ('2',)  x1
+  -- student_transcripts_trackingv508216.sqlite
+     gold 3 rows x 1 cols, pred 6 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('7',)  x1
+        ('%computer%',)  x1
+        ('Ankunding',)  x1
+====================================================================================================
+[550] student_transcripts_tracking   (55 database files)
+  gold: SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id = T4.student_id
+  pred: SELECT s.last_name FROM Students s JOIN Addresses a ON s.current_address_id = a.address_id WHERE a.state_province_county = 'NorthCarolina' AND NOT EXISTS (SELECT 1 FROM Student_Enrolment se WHERE se.student_id = s.student_id)
+  original: gold 2 rows, pred 2 rows
+  fails on 23 of 55 database files: student_transcripts_trackingv50817.sqlite, student_transcripts_trackingv50821.sqlite, student_transcripts_trackingv508216.sqlite, student_transcripts_trackingv50824.sqlite, student_transcripts_trackingv50827.sqlite, student_transcripts_trackingv5083735.sqlite ...
+  -- student_transcripts_trackingv50817.sqlite
+     gold 0 rows x - cols, pred 2 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Anna',)  x1
+        ('1',)  x1
+  -- student_transcripts_trackingv50821.sqlite
+     gold 13 rows x 1 cols, pred 17 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('Ward',)  x2
+        ('8',)  x1
+        ('2',)  x1
+  -- student_transcripts_trackingv508216.sqlite
+     gold 3 rows x 1 cols, pred 6 rows x 1 cols
+     hint: values_differ
+     only in gold (x = how many more times):
+     only in pred:
+        ('7',)  x1
+        ('%computer%',)  x1
+        ('Ankunding',)  x1
+====================================================================================================
+[572] student_transcripts_tracking   (55 database files)
+  gold: SELECT count(*) , student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1
+  pred: SELECT sec.course_id, COUNT(DISTINCT tc.transcript_id) AS num_transcripts, sec.student_course_id FROM Transcript_Contents tc JOIN Student_Enrolment_Courses sec ON tc.student_course_id = sec.student_course_id GROUP BY sec.course_id ORDER BY num_transcripts DESC
+  original: gold 1 rows, pred 7 rows
+  fails on 55 of 55 database files: student_transcripts_tracking.sqlite, student_transcripts_trackingv5080.sqlite, student_transcripts_trackingv5081.sqlite, student_transcripts_trackingv50810.sqlite, student_transcripts_trackingv50812.sqlite, student_transcripts_trackingv5081467.sqlite ...
+  -- student_transcripts_tracking.sqlite
+     gold 1 rows x 2 cols, pred 7 rows x 3 cols
+     hint: column_count_differs
+     gold first rows:
+        (4, 0)
+     pred first rows:
+        (6, 4, 0)
+        (10, 3, 76)
+        (2, 3, 96)
+        (13, 2, 45105806)
+        (14, 1, 2)
+        (11, 1, 7)
+  -- student_transcripts_trackingv5080.sqlite
+     gold 1 rows x 2 cols, pred 128 rows x 3 cols
+     hint: column_count_differs
+     gold first rows:
+        (11, 9725941077)
+     pred first rows:
+        (3787344781, 13, 9725941077)
+        (14, 13, 4377477180)
+        (9175568402, 12, -117904037)
+        (11, 12, 262959398)
+        (7801918726, 11, 9040282529)
+        (5989385559, 11, 5394494320)
+  -- student_transcripts_trackingv5081.sqlite
+     gold 1 rows x 2 cols, pred 38 rows x 3 cols
+     hint: column_count_differs
+     gold first rows:
+        (3, 8954101076)
+     pred first rows:
+        (2291100995, 11, 2774858185)
+        (970342903, 9, 5487959490)
+        (12, 8, 4428348339)
+        (3, 8, -846348523)
+        (14, 7, 9920740206)
+        (13, 7, 15)
+====================================================================================================
+hints: values_differ + tie 2, values_differ 2, column_count_differs 1

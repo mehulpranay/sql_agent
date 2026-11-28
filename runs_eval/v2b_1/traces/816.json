@@ -1,0 +1,72 @@
+{
+ "idx": 816,
+ "question": "What is the language spoken by the largest percentage of people in each country?",
+ "gold_sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find, for each country, the language with the highest percentage. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country name",
+     "language",
+     "percentage"
+    ]
+   },
+   "observation": "{'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]', 'profile': 'no repeats, 239 rows, 7 null'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}], 'language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'Code', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 239 rows'}], 'percentage': [{'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]', 'profile': '239 rows, 226 distinct'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]', 'profile': '4079 rows, 3897 distinct'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\", 'profile': '4079 rows, 1367 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country name, language, and percentage. The question asks for the language spoken by the largest percentage in each country. I'll return country name and language. I'll use a correlated subquery to find the max percentage per country.\n\nColumns to select: country.Name, countrylanguage.Language.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT c.Name, cl.Language\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Percentage = (\n  SELECT MAX(cl2.Percentage)\n  FROM countrylanguage cl2\n  WHERE cl2.CountryCode = cl.CountryCode\n)\nORDER BY c.Name;"
+   },
+   "observation": "[('Afghanistan', 'Pashto'), ('Albania', 'Albaniana'), ('Algeria', 'Arabic'), ('American Samoa', 'Samoan'), ('Andorra', 'Spanish'), ('Angola', 'Ovimbundu'), ('Anguilla', 'English'), ('Antigua and Barbuda', 'Creole English'), ('Argentina', 'Spanish'), ('Armenia', 'Armenian')]....241 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 241 rows (some countries may have ties). This correctly answers the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:24:45+00:00",
+   "prompt_tokens": 6376,
+   "cache_hit": 6144,
+   "cache_miss": 232,
+   "completion_tokens": 70,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.5232e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:24:46+00:00",
+   "prompt_tokens": 7263,
+   "cache_hit": 6400,
+   "cache_miss": 863,
+   "completion_tokens": 162,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00024585
+  },
+  {
+   "time_utc": "2026-11-28T08:24:47+00:00",
+   "prompt_tokens": 7536,
+   "cache_hit": 7296,
+   "cache_miss": 240,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.1888e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,120 @@
+{
+ "idx": 572,
+ "question": "What is the maximum number of times that a course shows up in different transcripts and what is that course's enrollment id?",
+ "gold_sql": "SELECT count(*) ,  student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the course that appears most often across transcripts. Let me look at relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "course name",
+     "transcript",
+     "student course enrollment id",
+     "course id"
+    ]
+   },
+   "observation": "{'course name': [{'column': 'course_name', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['ds', 'math', 'os']\", 'profile': 'no repeats, 15 rows'}, {'column': 'course_description', 'format': 'text', 'table': 'Courses', 'statistics': \"e.g: ['p', 'q', 'v']\", 'profile': '15 rows, 10 distinct'}, {'column': 'other_details', 'format': 'text', 'table': 'Courses', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}], 'transcript': [{'column': 'transcript_id', 'format': 'number', 'table': 'Transcripts', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'transcript_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [2, 8, 9]', 'profile': '15 rows, 10 distinct'}, {'column': 'transcript_date', 'format': 'time', 'table': 'Transcripts', 'statistics': \"e.g: ['1988-04-30 01:19:47', '1975-10-28 15:16:51', '1984-12-19 00:37:21']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_details', 'format': 'text', 'table': 'Transcripts', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [0, 96, 76]', 'profile': '15 rows, 9 distinct'}], 'student course enrollment id': [{'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]', 'profile': '15 rows, 10 distinct'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'student_enrolment_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [2, 8, 5]', 'profile': '15 rows, 9 distinct'}], 'course id': [{'column': 'course_id', 'format': 'number', 'table': 'Courses', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'course_id', 'format': 'number', 'table': 'Sections', 'statistics': 'e.g: [9, 2, 8]', 'profile': '15 rows, 11 distinct'}, {'column': 'course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [6, 14, 11]', 'profile': '15 rows, 10 distinct'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Transcript_Contents', 'statistics': 'e.g: [0, 96, 76]', 'profile': '15 rows, 9 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks: maximum number of times a course shows up in different transcripts, and that course's enrollment id. \n\nA course appears in a transcript via Transcript_Contents -> Student_Enrolment_Courses (student_course_id) -> course_id. So I count distinct transcripts per course. The \"enrollment id\" is student_course_id (the enrollment record). Let me find the join path.",
+   "tool": "FindShortestPath",
+   "args": {
+    "end": [
+     "Transcript_Contents.transcript_id",
+     "Student_Enrolment_Courses.course_id",
+     "Student_Enrolment_Courses.student_course_id"
+    ],
+    "start": [
+     "Transcript_Contents.student_course_id"
+    ]
+   },
+   "observation": "[('Transcript_Contents.student_course_id', 'Transcript_Contents.transcript_id', 'Transcript_Contents.student_course_id <-> Transcript_Contents.transcript_id'), ('Transcript_Contents.student_course_id', 'Student_Enrolment_Courses.course_id', 'Transcript_Contents.student_course_id = Student_Enrolment_Courses.student_course_id <-> Student_Enrolment_Courses.course_id'), ('Transcript_Contents.student_course_id', 'Student_Enrolment_Courses.student_course_id', 'Transcript_Contents.student_course_id = Student_Enrolment_Courses.student_course_id')]",
+   "sql_status": null
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: I need to count how many distinct transcripts each course appears in, then find the max. The question asks for the max count and that course's enrollment id (student_course_id). \n\nLet me group by course_id, count distinct transcript_id, order desc, limit 1. But \"enrollment id\" \u2014 a course can have multiple student_course_ids. The question says \"that course's enrollment id\" \u2014 likely the student_course_id associated. Let me get the course with max transcript appearances and its student_course_id.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(DISTINCT tc.transcript_id) AS num_transcripts, sec.student_course_id\nFROM Transcript_Contents tc\nJOIN Student_Enrolment_Courses sec ON tc.student_course_id = sec.student_course_id\nGROUP BY sec.course_id\nORDER BY num_transcripts DESC\nLIMIT 1"
+   },
+   "observation": "[(4, 0)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: The result shows the course appearing in 4 distinct transcripts, with student_course_id 0. But since a course can have multiple enrollment ids, let me verify by checking which course has the max and list its enrollment ids. Actually the question asks for \"that course's enrollment id\" (singular). Let me check the course and its enrollment ids to be sure.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT sec.course_id, COUNT(DISTINCT tc.transcript_id) AS num_transcripts, sec.student_course_id\nFROM Transcript_Contents tc\nJOIN Student_Enrolment_Courses sec ON tc.student_course_id = sec.student_course_id\nGROUP BY sec.course_id\nORDER BY num_transcripts DESC"
+   },
+   "observation": "[(6, 4, 0), (10, 3, 76), (2, 3, 96), (13, 2, 45105806), (14, 1, 2), (11, 1, 7), (8, 1, 28982908)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 4,
+   "thought": "Thought: Course 6 appears in 4 distinct transcripts (the maximum), and its enrollment id (student_course_id) is 0. The answer is the max count (4) and the enrollment id (0).",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:21:34+00:00",
+   "prompt_tokens": 6662,
+   "cache_hit": 6528,
+   "cache_miss": 134,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.468399999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:21:36+00:00",
+   "prompt_tokens": 7830,
+   "cache_hit": 6656,
+   "cache_miss": 1174,
+   "completion_tokens": 181,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000304668
+  },
+  {
+   "time_utc": "2026-11-28T08:21:38+00:00",
+   "prompt_tokens": 8164,
+   "cache_hit": 7936,
+   "cache_miss": 228,
+   "completion_tokens": 217,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00018820799999999996
+  },
+  {
+   "time_utc": "2026-11-28T08:21:39+00:00",
+   "prompt_tokens": 8399,
+   "cache_hit": 8192,
+   "cache_miss": 207,
+   "completion_tokens": 182,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000164826
+  },
+  {
+   "time_utc": "2026-11-28T08:21:40+00:00",
+   "prompt_tokens": 8660,
+   "cache_hit": 8448,
+   "cache_miss": 212,
+   "completion_tokens": 64,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.554399999999999e-05
+  }
+ ],
+ "error": null
+}

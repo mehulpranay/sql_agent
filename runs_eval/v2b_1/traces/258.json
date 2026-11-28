@@ -1,0 +1,73 @@
+{
+ "idx": 258,
+ "question": "Which airports do not have departing or arriving flights?",
+ "gold_sql": "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find airports that have no flights as either source or destination. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "airport code",
+     "airport name",
+     "source airport",
+     "destination airport"
+    ]
+   },
+   "observation": "{'airport code': [{'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}], 'airport name': [{'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}], 'source airport': [{'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'SourceAirport', 'format': 'text', 'table': 'flights', 'statistics': \"e.g: [' APG', ' ASY', ' CVO']\", 'profile': '1200 rows, 100 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}], 'destination airport': [{'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I'll find airports whose AirportCode is not in SourceAirport and not in DestAirport. The question asks \"which airports\" \u2014 I'll return the airport name and code. Let me return AirportName and AirportCode.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AirportName, AirportCode FROM airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM flights) AND AirportCode NOT IN (SELECT DestAirport FROM flights)"
+   },
+   "observation": "[('Phillips AAF ', 'APG'), ('Municipal ', 'ABR'), ('Dyess AFB ', 'DYS'), ('Municipal ', 'ABI'), ('Virginia Highlands ', 'VJI'), ('Ada ', 'ADT'), ('Adak Island Ns ', 'ADK'), ('Lenawee County ', 'ADG'), ('Municipal ', 'AFO'), ('Municipal ', 'AIK')]....100 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned airports with no departing or arriving flights. The result is complete.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:18:52+00:00",
+   "prompt_tokens": 6380,
+   "cache_hit": 6144,
+   "cache_miss": 236,
+   "completion_tokens": 77,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000100032
+  },
+  {
+   "time_utc": "2026-11-28T08:18:53+00:00",
+   "prompt_tokens": 7525,
+   "cache_hit": 6400,
+   "cache_miss": 1125,
+   "completion_tokens": 116,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00025754999999999994
+  },
+  {
+   "time_utc": "2026-11-28T08:18:54+00:00",
+   "prompt_tokens": 7751,
+   "cache_hit": 7552,
+   "cache_miss": 199,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.4706e-05
+  }
+ ],
+ "error": null
+}

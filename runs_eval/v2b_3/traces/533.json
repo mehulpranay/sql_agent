@@ -1,0 +1,75 @@
+{
+ "idx": 533,
+ "question": "Who are enrolled in 2 degree programs in one semester? List the first name, middle name and last name and the id.",
+ "gold_sql": "SELECT T1.first_name ,  T1.middle_name ,  T1.last_name ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id HAVING count(*)  =  2",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find students enrolled in 2 degree programs in one semester. Let me find relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student first name",
+     "student middle name",
+     "student last name",
+     "student id",
+     "degree program enrollment",
+     "semester"
+    ]
+   },
+   "observation": "{'student first name': [{'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}], 'student middle name': [{'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}], 'student last name': [{'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]', 'profile': '15 rows, 8 distinct'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}], 'degree program enrollment': [{'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]', 'profile': '15 rows, 9 distinct'}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'other_details', 'format': 'text', 'table': 'Degree_Programs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'degree_summary_description', 'format': 'text', 'table': 'Degree_Programs', 'statistics': \"e.g: ['architecto', 'cumque', 'placeat']\", 'profile': '15 rows, 14 distinct'}, {'column': 'department_id', 'format': 'number', 'table': 'Degree_Programs', 'statistics': 'e.g: [13, 2, 8]', 'profile': '15 rows, 10 distinct'}], 'semester': [{'column': 'semester_description', 'format': 'text', 'table': 'Semesters', 'statistics': \"e.g: ['x', 'g', 'w']\", 'profile': '15 rows, 11 dis ...(cut: 588 more characters)",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have the columns. Columns to select: first_name, middle_name, last_name, student_id. I need to find students with 2 distinct degree programs in the same semester. Student_Enrolment has student_id, semester_id, degree_program_id. I'll group by student_id, semester_id and count distinct degree_program_id = 2.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT s.first_name, s.middle_name, s.last_name, s.student_id\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nGROUP BY se.student_id, se.semester_id\nHAVING COUNT(DISTINCT se.degree_program_id) = 2"
+   },
+   "observation": "[('Frida', 'Aisha', 'Huel', 7)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned one student enrolled in 2 degree programs in one semester: Frida Aisha Huel, id 7.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:48:14+00:00",
+   "prompt_tokens": 6664,
+   "cache_hit": 6528,
+   "cache_miss": 136,
+   "completion_tokens": 86,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.158400000000001e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:48:15+00:00",
+   "prompt_tokens": 8173,
+   "cache_hit": 7936,
+   "cache_miss": 237,
+   "completion_tokens": 182,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000168558
+  },
+  {
+   "time_utc": "2026-11-28T08:48:16+00:00",
+   "prompt_tokens": 8382,
+   "cache_hit": 8192,
+   "cache_miss": 190,
+   "completion_tokens": 47,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.1276e-05
+  }
+ ],
+ "error": null
+}

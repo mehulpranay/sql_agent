@@ -1,0 +1,72 @@
+{
+ "idx": 370,
+ "question": "What are the ids and names of each document, as well as the number of paragraphs in each?",
+ "gold_sql": "SELECT T1.document_id ,  T2.document_name ,  count(*) FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id GROUP BY T1.document_id",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need document id, document name, and count of paragraphs per document. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "document id",
+     "document name",
+     "paragraph count"
+    ]
+   },
+   "observation": "{'document id': [{'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]', 'profile': 'PK, 15 rows'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]', 'profile': '15 rows, 12 distinct'}, {'column': 'Document_Name', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['Introduction of OS', 'Understanding DB', 'Summer Show']\", 'profile': 'no repeats, 15 rows'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\", 'profile': '15 rows, 10 distinct'}], 'document name': [{'column': 'Document_Name', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['Introduction of OS', 'Understanding DB', 'Summer Show']\", 'profile': 'no repeats, 15 rows'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\", 'profile': '15 rows, 10 distinct'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]', 'profile': 'PK, 15 rows'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Documents', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}], 'paragraph count': [{'column': 'Paragraph_Text', 'format': 'text', 'table': 'Paragraphs', 'statistics': \"e.g: ['Korea', 'Somalia', 'Palestinian Territory']\", 'profile': '15 rows, 14 distinct'}, {'column': 'Paragraph_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [7, 9, 65]', 'profile': 'PK, 15 rows'}, {'column': 'Other_Details', 'format': 'text', 'table': 'Paragraphs', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Document_Description', 'format': 'text', 'table': 'Documents', 'statistics': \"e.g: ['n', 'y', 'u']\", 'profile': '15 rows, 10 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need Documents.Document_ID, Documents.Document_Name, and count of Paragraphs per document. Join Documents to Paragraphs on Document_ID. Use LEFT JOIN to include documents with zero paragraphs.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT d.Document_ID, d.Document_Name, COUNT(p.Paragraph_ID) AS paragraph_count FROM Documents d LEFT JOIN Paragraphs p ON d.Document_ID = p.Document_ID GROUP BY d.Document_ID, d.Document_Name"
+   },
+   "observation": "[(0, 'Introduction of OS', 0), (1, 'Understanding DB', 0), (3, 'Summer Show', 1), (76, 'Robbin CV', 0), (80, 'Welcome to NY', 2), (82, 'Data base', 0), (2394, 'Customer reviews', 3), (3830, 'Do not panic', 1), (33930, 'How Google people work', 1), (50123, 'Learning French', 1)]....15 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned document ids, names, and paragraph counts for all 15 documents. This matches the question's requirements.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:46:48+00:00",
+   "prompt_tokens": 6421,
+   "cache_hit": 6272,
+   "cache_miss": 149,
+   "completion_tokens": 71,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.3766e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:46:50+00:00",
+   "prompt_tokens": 7275,
+   "cache_hit": 7040,
+   "cache_miss": 235,
+   "completion_tokens": 125,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013137
+  },
+  {
+   "time_utc": "2026-11-28T08:46:50+00:00",
+   "prompt_tokens": 7531,
+   "cache_hit": 7296,
+   "cache_miss": 235,
+   "completion_tokens": 45,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.4138e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "idx": 765,
+ "question": "Give the mean life expectancy of countries in which English is not the official language.",
+ "gold_sql": "SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need columns for life expectancy, official language, and language name.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "life expectancy",
+     "official language",
+     "language name"
+    ]
+   },
+   "observation": "{'life expectancy': [{'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]', 'profile': '239 rows, 160 distinct, 17 null'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]', 'profile': '239 rows, 226 distinct'}, {'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]', 'profile': '4079 rows, 3897 distinct'}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]', 'profile': '239 rows, 88 distinct, 47 null'}, {'column': 'HeadOfState', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Beatrix', 'Mohammad Omar', 'Jos\u00e9 Eduardo dos Santos']\", 'profile': '239 rows, 179 distinct, 1 null'}], 'official language': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'GovernmentForm', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Nonmetropolitan Territory of The Netherlands', 'Islamic Emirate', 'Republic']\", 'profile': '239 rows, 35 distinct'}, {'column': 'Percentage', 'format': 'number', 'table': 'countrylanguage', 'statistics': 'e.g: [5.3, 9.5, 76.7]', 'profile': '984 rows, 357 distinct'}], 'language name': [{'column': 'Language', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['Dutch', 'English', 'Papiamento']\", 'profile': '984 rows, 457 distinct'}, {'column': 'IsOfficial', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['T', 'F']\", 'profile': '984 rows, 2 distinct'}, {'column': 'CountryCode', 'format': 'text', 'table': 'countrylanguage', 'statistics': \"e.g: ['ABW', 'AFG', 'AGO']\", 'profile': 'PK, 984 rows'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need country.LifeExpectancy and countrylanguage.Language/IsOfficial. The join is country.Code = countrylanguage.CountryCode. I want countries where English is NOT the official language. Columns to select: mean life expectancy (AVG).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AVG(c.LifeExpectancy) FROM country c WHERE c.Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')"
+   },
+   "observation": "[(65.4827027027027,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The mean life expectancy of countries where English is not the official language is approximately 65.48.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:23:26+00:00",
+   "prompt_tokens": 6377,
+   "cache_hit": 6144,
+   "cache_miss": 233,
+   "completion_tokens": 63,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.118199999999998e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:23:27+00:00",
+   "prompt_tokens": 7276,
+   "cache_hit": 6400,
+   "cache_miss": 876,
+   "completion_tokens": 124,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000225
+  },
+  {
+   "time_utc": "2026-11-28T08:23:28+00:00",
+   "prompt_tokens": 7422,
+   "cache_hit": 7168,
+   "cache_miss": 254,
+   "completion_tokens": 41,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.4204e-05
+  }
+ ],
+ "error": null
+}

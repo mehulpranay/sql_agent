@@ -1,0 +1,93 @@
+{
+ "idx": 258,
+ "question": "Which airports do not have departing or arriving flights?",
+ "gold_sql": "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find airports that have no flights departing from or arriving at them. Let me check the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "airport code",
+     "airport name",
+     "source airport",
+     "destination airport"
+    ]
+   },
+   "observation": "{'airport code': [{'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}], 'airport name': [{'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}], 'source airport': [{'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'SourceAirport', 'format': 'text', 'table': 'flights', 'statistics': \"e.g: [' APG', ' ASY', ' CVO']\", 'profile': '1200 rows, 100 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}], 'destination airport': [{'column': 'City', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Aberdeen ', 'Abilene ', 'Abingdon ']\", 'profile': '100 rows, 85 distinct'}, {'column': 'AirportName', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['Phillips AAF ', 'Municipal ', 'Dyess AFB ']\", 'profile': '100 rows, 89 distinct'}, {'column': 'Country', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['United States ']\", 'profile': '100 rows, 1 distinct'}, {'column': 'AirportCode', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['AAF', 'ABI', 'ABL']\", 'profile': 'PK, 100 rows'}, {'column': 'CountryAbbrev', 'format': 'text', 'table': 'airports', 'statistics': \"e.g: ['US ', 'US']\", 'profile': '100 rows, 2 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need airports whose AirportCode is not in SourceAirport and not in DestAirport. The question asks \"which airports\" \u2014 I'll return the airport name. Let me check the AirportName values to decide what to select. The question asks for airports, so returning AirportName is appropriate. Let me write the query.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AirportName FROM airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM flights) AND AirportCode NOT IN (SELECT DestAirport FROM flights)"
+   },
+   "observation": "[('Phillips AAF ',), ('Municipal ',), ('Dyess AFB ',), ('Municipal ',), ('Virginia Highlands ',), ('Ada ',), ('Adak Island Ns ',), ('Lenawee County ',), ('Municipal ',), ('Municipal ',)]....100 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned 100 rows, meaning all airports have no flights? That seems odd given flights has 100 distinct source airports. Wait \u2014 the SourceAirport values have leading spaces like ' APG', while AirportCode values are 'AAF' without leading spaces. So the NOT IN comparison fails due to whitespace mismatch. I need to trim the values.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT AirportName FROM airports WHERE TRIM(AirportCode) NOT IN (SELECT TRIM(SourceAirport) FROM flights) AND TRIM(AirportCode) NOT IN (SELECT TRIM(DestAirport) FROM flights)"
+   },
+   "observation": "[]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 3,
+   "thought": "Thought: With trimming, the result is empty \u2014 meaning every airport has at least one departing or arriving flight. That's consistent with flights having 100 distinct source airports and 100 airports total. So no airports lack flights.\n\nThe answer is that there are no such airports (empty result).",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:46:24+00:00",
+   "prompt_tokens": 6380,
+   "cache_hit": 6144,
+   "cache_miss": 236,
+   "completion_tokens": 78,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00010063200000000001
+  },
+  {
+   "time_utc": "2026-11-28T08:46:25+00:00",
+   "prompt_tokens": 7526,
+   "cache_hit": 6400,
+   "cache_miss": 1126,
+   "completion_tokens": 133,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00026789999999999995
+  },
+  {
+   "time_utc": "2026-11-28T08:46:26+00:00",
+   "prompt_tokens": 7738,
+   "cache_hit": 7552,
+   "cache_miss": 186,
+   "completion_tokens": 157,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000144756
+  },
+  {
+   "time_utc": "2026-11-28T08:46:27+00:00",
+   "prompt_tokens": 7908,
+   "cache_hit": 7680,
+   "cache_miss": 228,
+   "completion_tokens": 77,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00010344
+  }
+ ],
+ "error": null
+}

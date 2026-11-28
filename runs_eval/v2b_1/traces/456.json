@@ -1,0 +1,73 @@
+{
+ "idx": 456,
+ "question": "What are the full names of all players, sorted by birth date?",
+ "gold_sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the player name and birth date columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player full name",
+     "player birth date",
+     "first name",
+     "last name"
+    ]
+   },
+   "observation": "{'player full name': [{'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}], 'player birth date': [{'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}], 'first name': [{'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'winner_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Serena Williams', 'Petra Kvitova', 'Angelique Kerber']\", 'profile': '278 rows, 38 distinct'}, {'column': 'loser_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Agnieszka Radwanska', 'Petra Kvitova', 'Angelique Kerber']\", 'profile': '278 rows, 49 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}], 'last name': [{'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'loser_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Agnieszka Radwanska', 'Petra Kvitova', 'Angelique Kerber']\", 'profile': '278 rows, 49 distinct'}, {'column': 'winner_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['Serena Williams', 'Petra Kvitova', 'Angelique Kerber']\", 'profile': '278 rows, 38 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: first_name, last_name (full names). Order by birth_date. All in players table.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT first_name, last_name FROM players ORDER BY birth_date"
+   },
+   "observation": "[('Thelma', 'Long'), ('Pauline', 'Addie'), ('Milly', 'Vagn Nielsen'), ('Vera', 'Johansen'), ('Reiko', 'Miyagi'), ('Louise', 'Brown'), ('Gertrude', 'Moran'), ('Zsuzsa', 'Kormoczy'), ('Peggy', 'Brixhe'), ('Betty', 'Pratt')]....more than 1000 rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returns all players sorted by birth date with their full names (first_name, last_name). This matches the question.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:19:41+00:00",
+   "prompt_tokens": 6395,
+   "cache_hit": 6144,
+   "cache_miss": 251,
+   "completion_tokens": 67,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.6282e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:19:43+00:00",
+   "prompt_tokens": 7616,
+   "cache_hit": 6400,
+   "cache_miss": 1216,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.0002448
+  },
+  {
+   "time_utc": "2026-11-28T08:19:44+00:00",
+   "prompt_tokens": 7800,
+   "cache_hit": 7552,
+   "cache_miss": 248,
+   "completion_tokens": 46,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.745599999999998e-05
+  }
+ ],
+ "error": null
+}

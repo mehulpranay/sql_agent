@@ -1,0 +1,72 @@
+{
+ "idx": 312,
+ "question": "Return the id and type code of the template that is used for the greatest number of documents.",
+ "gold_sql": "SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find the template used for the greatest number of documents. Columns: Templates.Template_ID, Templates.Template_Type_Code, Documents.Template_ID. Let me verify column names.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "template id",
+     "template type code",
+     "document template id"
+    ]
+   },
+   "observation": "{'template id': [{'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]', 'profile': 'PK, 20 rows'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]', 'profile': '15 rows, 12 distinct'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\", 'profile': '20 rows, 1 distinct'}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\", 'profile': '20 rows, 5 distinct'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]', 'profile': 'PK, 15 rows'}], 'template type code': [{'column': 'Template_Type_Code', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['PP', 'BK', 'PPT']\", 'profile': '20 rows, 5 distinct'}, {'column': 'Template_Type_Code', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['AD', 'BK', 'CV']\", 'profile': 'PK, 5 rows'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\", 'profile': '20 rows, 1 distinct'}, {'column': 'Template_Type_Description', 'format': 'text', 'table': 'Ref_Template_Types', 'statistics': \"e.g: ['Presentation', 'CV', 'Advertisement']\", 'profile': 'no repeats, 5 rows'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]', 'profile': 'PK, 20 rows'}], 'document template id': [{'column': 'Template_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [7, 25, 6]', 'profile': '15 rows, 12 distinct'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Documents', 'statistics': 'e.g: [0, 1, 3]', 'profile': 'PK, 15 rows'}, {'column': 'Template_ID', 'format': 'number', 'table': 'Templates', 'statistics': 'e.g: [0, 1, 4]', 'profile': 'PK, 20 rows'}, {'column': 'Document_ID', 'format': 'number', 'table': 'Paragraphs', 'statistics': 'e.g: [2394, 3, 50123]', 'profile': '15 rows, 10 distinct'}, {'column': 'Template_Details', 'format': 'text', 'table': 'Templates', 'statistics': \"e.g: ['']\", 'profile': '20 rows, 1 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need Templates.Template_ID and Templates.Template_Type_Code, counting documents per template. Join Templates to Documents on Template_ID, group by template, order by count desc, limit 1.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT t.Template_ID, t.Template_Type_Code FROM Templates t JOIN Documents d ON t.Template_ID = d.Template_ID GROUP BY t.Template_ID, t.Template_Type_Code ORDER BY COUNT(d.Document_ID) DESC LIMIT 1"
+   },
+   "observation": "[(11, 'BK')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The template used for the greatest number of documents is Template_ID 11 with type code 'BK'.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:18:58+00:00",
+   "prompt_tokens": 6420,
+   "cache_hit": 6272,
+   "cache_miss": 148,
+   "completion_tokens": 91,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.5616e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:18:59+00:00",
+   "prompt_tokens": 7282,
+   "cache_hit": 6400,
+   "cache_miss": 882,
+   "completion_tokens": 134,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00023189999999999997
+  },
+  {
+   "time_utc": "2026-11-28T08:19:00+00:00",
+   "prompt_tokens": 7435,
+   "cache_hit": 7296,
+   "cache_miss": 139,
+   "completion_tokens": 41,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 6.7338e-05
+  }
+ ],
+ "error": null
+}

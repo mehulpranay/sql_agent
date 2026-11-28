@@ -1,0 +1,73 @@
+{
+ "idx": 945,
+ "question": "Which professionals have operated a treatment that costs less than the average? Give me theor first names and last names.",
+ "gold_sql": "SELECT DISTINCT T1.first_name ,  T1.last_name FROM Professionals AS T1 JOIN Treatments AS T2 WHERE cost_of_treatment  <  ( SELECT avg(cost_of_treatment) FROM Treatments )",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find professionals who performed treatments costing less than the average treatment cost. Let me find relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "professional first name",
+     "professional last name",
+     "treatment cost",
+     "treatment charge"
+    ]
+   },
+   "observation": "{'professional first name': [{'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\", 'profile': 'no repeats, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\", 'profile': 'no repeats, 15 rows'}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'first_name', 'format': 'text', 'table': 'Owners', 'statistics': \"e.g: ['Nora', 'Melisa', 'Jaclyn']\", 'profile': 'no repeats, 15 rows'}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]', 'profile': '15 rows, 8 distinct'}], 'professional last name': [{'column': 'last_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Braun', 'Ullrich', 'Watsica']\", 'profile': 'no repeats, 15 rows'}, {'column': 'first_name', 'format': 'text', 'table': 'Professionals', 'statistics': \"e.g: ['Taryn', 'Jayson', 'Olaf']\", 'profile': 'no repeats, 15 rows'}, {'column': 'professional_id', 'format': 'number', 'table': 'Professionals', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Owners', 'statistics': \"e.g: ['Haley', 'DuBuque', 'Stoltenberg']\", 'profile': 'no repeats, 15 rows'}, {'column': 'professional_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [9, 10, 4]', 'profile': '15 rows, 8 distinct'}], 'treatment cost': [{'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]', 'profile': 'no repeats, 15 rows'}, {'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\", 'profile': 'no repeats, 15 rows'}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\", 'profile': '15 rows, 3 distinct'}, {'column': 'treatment_type_description', 'format': 'text', 'table': 'Treatment_Types', 'statistics': \"e.g: ['Physical examination', 'Vaccination', 'Take for a Walk']\", 'profile': 'no repeats, 3 rows'}], 'treatment charge': [{'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]', 'profile': 'no repeats, 15 rows'}, {'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\", 'profile': 'no repeats, 15 rows'}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'charge_amount', 'format': 'number', 'table': 'Charges', 'statistics': 'e.g: [98, 322, 640]', 'profile': 'no repeats, 3 rows'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\", 'profile': '15 rows, 3 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: Columns to select: Professionals.first_name, Professionals.last_name. Filter: Treatments.cost_of_treatment < average cost. Join Professionals to Treatments via professional_id.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT p.first_name, p.last_name FROM Professionals p JOIN Treatments t ON p.professional_id = t.professional_id WHERE t.cost_of_treatment < (SELECT AVG(cost_of_treatment) FROM Treatments)"
+   },
+   "observation": "[('Domenica', 'Jacobs'), ('Vernice', 'Tillman'), ('Karley', 'Hyatt'), ('Ruben', \"O'Reilly\"), ('Monte', 'Kshlerin')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the professionals who operated treatments costing less than the average.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:42:53+00:00",
+   "prompt_tokens": 6492,
+   "cache_hit": 6272,
+   "cache_miss": 220,
+   "completion_tokens": 77,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.801599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:42:54+00:00",
+   "prompt_tokens": 7723,
+   "cache_hit": 7552,
+   "cache_miss": 171,
+   "completion_tokens": 117,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011850600000000001
+  },
+  {
+   "time_utc": "2026-11-28T08:42:55+00:00",
+   "prompt_tokens": 7898,
+   "cache_hit": 7680,
+   "cache_miss": 218,
+   "completion_tokens": 35,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.674e-05
+  }
+ ],
+ "error": null
+}

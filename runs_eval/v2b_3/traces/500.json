@@ -1,0 +1,73 @@
+{
+ "idx": 500,
+ "question": "What is the ship id and name that caused most total injuries?",
+ "gold_sql": "SELECT T2.id ,  T2.name FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id GROUP BY T2.id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find ship id, ship name, and injury counts. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "ship id",
+     "ship name",
+     "injury count",
+     "casualties"
+    ]
+   },
+   "observation": "{'ship id': [{'column': 'id', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 7 rows'}, {'column': 'disposition_of_ship', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Captured', 'Wrecked', 'Scuttled']\", 'profile': '7 rows, 4 distinct'}, {'column': 'ship_type', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Brig', '18-gun Brig', '8 gun Brig']\", 'profile': '7 rows, 3 distinct'}, {'column': 'caused_by_ship_id', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [1, 2, 3]', 'profile': '13 rows, 6 distinct'}, {'column': 'name', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Lettice', 'Bon Accord', 'Mary']\", 'profile': 'no repeats, 7 rows'}], 'ship name': [{'column': 'name', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Lettice', 'Bon Accord', 'Mary']\", 'profile': 'no repeats, 7 rows'}, {'column': 'disposition_of_ship', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Captured', 'Wrecked', 'Scuttled']\", 'profile': '7 rows, 4 distinct'}, {'column': 'ship_type', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['Brig', '18-gun Brig', '8 gun Brig']\", 'profile': '7 rows, 3 distinct'}, {'column': 'location', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['English Channel', 'SW Approaches', 'Mid-Atlantic']\", 'profile': '7 rows, 3 distinct'}, {'column': 'tonnage', 'format': 'text', 'table': 'ship', 'statistics': \"e.g: ['t', '391', '225']\", 'profile': '7 rows, 3 distinct'}], 'injury count': [{'column': 'injured', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [0, 9, 5]', 'profile': '13 rows, 3 distinct'}, {'column': 'killed', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [8, 3, 25]', 'profile': '13 rows, 8 distinct'}, {'column': 'result', 'format': 'text', 'table': 'battle', 'statistics': \"e.g: ['Bulgarian victory', 'Latin victory', 'Two Year Truce']\", 'profile': '8 rows, 3 distinct'}, {'column': 'note', 'format': 'text', 'table': 'death', 'statistics': \"e.g: ['Dantewada, Chhattisgarh', 'Erraboru, Chhattisgarh', 'East Champaran, Bihar']\", 'profile': '13 rows, 9 distinct'}, {'column': 'lost_in_battle', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [8, 7, 6]', 'profile': '7 rows, 5 distinct'}], 'casualties': [{'column': 'injured', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [0, 9, 5]', 'profile': '13 rows, 3 distinct'}, {'column': 'killed', 'format': 'number', 'table': 'death', 'statistics': 'e.g: [8, 3, 25]', 'profile': '13 rows, 8 distinct'}, {'column': 'lost_in_battle', 'format': 'number', 'table': 'ship', 'statistics': 'e.g: [8, 7, 6]', 'profile': '7 rows, 5 distinct'}, {'column': 'note', 'format': 'text', 'table': 'death', 'statistics': \"e.g: ['Dantewada, Chhattisgarh', 'Erraboru, Chhattisgarh', 'East Champaran, Bihar']\", 'profile': '13 rows, 9 distinct'}, {'column': 'latin_commander', 'format': 'text', 'table': 'battle', 'statistics': \"e.g: ['Baldwin I', 'Unknown', 'Thierry de Termond']\", 'profile': '8 rows, 6 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need ship.id, ship.name, and sum of death.injured grouped by ship. The join is death.caused_by_ship_id = ship.id. Columns to select: ship.id, ship.name.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT ship.id, ship.name FROM ship JOIN death ON death.caused_by_ship_id = ship.id GROUP BY ship.id, ship.name ORDER BY SUM(death.injured) DESC LIMIT 1"
+   },
+   "observation": "[(4, 'HMS Avon')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned ship id 4, name 'HMS Avon' \u2014 the ship that caused the most total injuries.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:47:59+00:00",
+   "prompt_tokens": 6376,
+   "cache_hit": 6144,
+   "cache_miss": 232,
+   "completion_tokens": 76,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.883199999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:48:00+00:00",
+   "prompt_tokens": 7568,
+   "cache_hit": 6400,
+   "cache_miss": 1168,
+   "completion_tokens": 122,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00026759999999999995
+  },
+  {
+   "time_utc": "2026-11-28T08:48:01+00:00",
+   "prompt_tokens": 7712,
+   "cache_hit": 7552,
+   "cache_miss": 160,
+   "completion_tokens": 46,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.4256e-05
+  }
+ ],
+ "error": null
+}

@@ -1,0 +1,73 @@
+{
+ "idx": 448,
+ "question": "What are the names of players who won in both 2013 and 2016?",
+ "gold_sql": "SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find player names and match winner/year info. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player name",
+     "match winner",
+     "match year",
+     "match date"
+    ]
+   },
+   "observation": "{'player name': [{'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}], 'match winner': [{'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_hand', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['R', 'L']\", 'profile': '278 rows, 2 distinct'}, {'column': 'winner_ht', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [175, 183, 173]', 'profile': '278 rows, 21 distinct'}, {'column': 'winner_ioc', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['USA', 'CZE', 'GER']\", 'profile': '278 rows, 21 distinct'}], 'match year': [{'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]', 'profile': '278 rows, 3 distinct'}, {'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'winner_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [32.0684462697, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 178 distinct'}, {'column': 'loser_age', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [24.626967830300003, 23.6221765914, 25.7577002053]', 'profile': '278 rows, 259 distinct'}, {'column': 'score', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['6-2 6-4', '6-2 6-3', '6-3 6-1']\", 'profile': '278 rows, 157 distinct'}], 'match date': [{'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'year', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [2013, 2016, 2017]', 'profile': '278 rows, 3 distinct'}, {'column': 'minutes', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [82, 72, 64]', 'profile': '278 rows, 113 distinct'}, {'column': 'score', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['6-2 6-4', '6-2 6-3', '6-3 6-1']\", 'profile': '278 rows, 157 distinct'}, {'column': 'match_num', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [297, 296, 295]', 'profile': '278 rows, 64 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I have players.first_name, players.last_name, matches.winner_id, matches.year. I need players who won in both 2013 and 2016. Let me construct the query.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT p.first_name, p.last_name\nFROM players p\nWHERE p.player_id IN (SELECT winner_id FROM matches WHERE year = 2013)\nAND p.player_id IN (SELECT winner_id FROM matches WHERE year = 2016)"
+   },
+   "observation": "[('Serena', 'Williams'), ('Victoria', 'Azarenka'), ('Angelique', 'Kerber'), ('Sara', 'Errani'), ('Petra', 'Kvitova')]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "The players who won matches in both 2013 and 2016 are:\n\n- Serena Williams\n- Victoria Azarenka\n- Angelique Kerber\n- Sara Errani\n- Petra Kvitova",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:47:07+00:00",
+   "prompt_tokens": 6399,
+   "cache_hit": 6144,
+   "cache_miss": 255,
+   "completion_tokens": 72,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.9882e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:47:08+00:00",
+   "prompt_tokens": 7589,
+   "cache_hit": 7424,
+   "cache_miss": 165,
+   "completion_tokens": 124,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00012142199999999999
+  },
+  {
+   "time_utc": "2026-11-28T08:47:09+00:00",
+   "prompt_tokens": 7766,
+   "cache_hit": 7552,
+   "cache_miss": 214,
+   "completion_tokens": 62,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.195599999999998e-05
+  }
+ ],
+ "error": null
+}

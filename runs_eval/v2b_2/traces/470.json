@@ -1,0 +1,72 @@
+{
+ "idx": 470,
+ "question": "What are the first names of all players, and their average rankings?",
+ "gold_sql": "SELECT avg(ranking) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need player first names and average rankings. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player first name",
+     "player ranking value",
+     "player name"
+    ]
+   },
+   "observation": "{'player first name': [{'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}], 'player ranking value': [{'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'ranking', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [3, 4, 28]', 'profile': '510437 rows, 1491 distinct'}, {'column': 'ranking_points', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [4378, 3021, 960]', 'profile': '510437 rows, 3740 distinct'}, {'column': 'ranking_date', 'format': 'time', 'table': 'rankings', 'statistics': 'e.g: [20000101, 20000103, 20000110]', 'profile': '510437 rows, 1504 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}], 'player name': [{'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need players.first_name and average of rankings.ranking, joined on player_id. Columns to select: first_name, AVG(ranking).",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT p.first_name, AVG(r.ranking) FROM players p JOIN rankings r ON p.player_id = r.player_id GROUP BY p.player_id, p.first_name"
+   },
+   "observation": "[('Mirjana', 186.76587795765877), ('Tamarine', 121.82273948075202), ('Katarina', 196.02280912364947), ('Jana', 178.44725111441306), ('Lisa', 101.55520833333334), ('Maureen', 1070.21875), ('Serena', 14.654294803817603), ('Nicole', 153.08190476190475), ('Virginie', 114.47024504084014), ('Patty', 385.8135593220339)]....more than 1000 rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returns first names and average rankings correctly.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:38:15+00:00",
+   "prompt_tokens": 6395,
+   "cache_hit": 6144,
+   "cache_miss": 251,
+   "completion_tokens": 67,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.6282e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:38:17+00:00",
+   "prompt_tokens": 7307,
+   "cache_hit": 6400,
+   "cache_miss": 907,
+   "completion_tokens": 100,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00021524999999999997
+  },
+  {
+   "time_utc": "2026-11-28T08:38:21+00:00",
+   "prompt_tokens": 7560,
+   "cache_hit": 7296,
+   "cache_miss": 264,
+   "completion_tokens": 31,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.0088e-05
+  }
+ ],
+ "error": null
+}

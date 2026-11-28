@@ -1,0 +1,72 @@
+{
+ "idx": 924,
+ "question": "Which dogs have not cost their owner more than 1000 for treatment? List the dog names.",
+ "gold_sql": "SELECT name FROM Dogs WHERE dog_id NOT IN( SELECT dog_id FROM Treatments GROUP BY dog_id HAVING sum(cost_of_treatment)  >  1000 )",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find dog names and treatment costs. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "dog name",
+     "treatment cost",
+     "dog id"
+    ]
+   },
+   "observation": "{'dog name': [{'column': 'name', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['Kacey', 'Hipolito', 'Mavis']\", 'profile': 'no repeats, 15 rows'}, {'column': 'dog_id', 'format': 'number', 'table': 'Dogs', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'breed_code', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['ESK', 'BUL', 'HUS']\", 'profile': '15 rows, 3 distinct'}, {'column': 'date_of_birth', 'format': 'time', 'table': 'Dogs', 'statistics': \"e.g: ['2012-01-27 05:11:53', '2013-02-13 05:15:21', '2008-05-19 15:54:49']\", 'profile': 'no repeats, 15 rows'}, {'column': 'breed_name', 'format': 'text', 'table': 'Breeds', 'statistics': \"e.g: ['Eskimo', 'Husky', 'Bulldog']\", 'profile': 'no repeats, 3 rows'}], 'treatment cost': [{'column': 'cost_of_treatment', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [567, 147, 429]', 'profile': 'no repeats, 15 rows'}, {'column': 'date_of_treatment', 'format': 'time', 'table': 'Treatments', 'statistics': \"e.g: ['2018-03-19 04:39:54', '2018-03-15 20:25:34', '2018-03-08 05:26:23']\", 'profile': 'no repeats, 15 rows'}, {'column': 'treatment_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'treatment_type_code', 'format': 'text', 'table': 'Treatments', 'statistics': \"e.g: ['WALK', 'VAC', 'EXAM']\", 'profile': '15 rows, 3 distinct'}, {'column': 'treatment_type_description', 'format': 'text', 'table': 'Treatment_Types', 'statistics': \"e.g: ['Physical examination', 'Vaccination', 'Take for a Walk']\", 'profile': 'no repeats, 3 rows'}], 'dog id': [{'column': 'dog_id', 'format': 'number', 'table': 'Dogs', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'dog_id', 'format': 'number', 'table': 'Treatments', 'statistics': 'e.g: [14, 4, 2]', 'profile': '15 rows, 9 distinct'}, {'column': 'owner_id', 'format': 'number', 'table': 'Dogs', 'statistics': 'e.g: [3, 11, 1]', 'profile': '15 rows, 12 distinct'}, {'column': 'breed_code', 'format': 'text', 'table': 'Dogs', 'statistics': \"e.g: ['ESK', 'BUL', 'HUS']\", 'profile': '15 rows, 3 distinct'}, {'column': 'date_of_birth', 'format': 'time', 'table': 'Dogs', 'statistics': \"e.g: ['2012-01-27 05:11:53', '2013-02-13 05:15:21', '2008-05-19 15:54:49']\", 'profile': 'no repeats, 15 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: I need dog names where total treatment cost is not more than 1000. This means dogs whose SUM(cost_of_treatment) <= 1000, including dogs with no treatments (cost 0). Let me use a LEFT JOIN and HAVING with COALESCE.\n\nColumns to select: Dogs.name only.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT d.name FROM Dogs d LEFT JOIN Treatments t ON d.dog_id = t.dog_id GROUP BY d.dog_id, d.name HAVING COALESCE(SUM(t.cost_of_treatment), 0) <= 1000"
+   },
+   "observation": "[('Kacey',), ('Hipolito',), ('Mavis',), ('Houston',), ('Jeffrey',), ('Merritt',), ('Narciso',), ('George',), ('Bessie',), ('Betty',)]....12 total rows, showing first 10",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned dogs whose total treatment cost is not more than 1000. This correctly includes dogs with no treatments (cost 0) and dogs with total \u2264 1000.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:25:26+00:00",
+   "prompt_tokens": 6490,
+   "cache_hit": 6272,
+   "cache_miss": 218,
+   "completion_tokens": 66,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.111599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:25:27+00:00",
+   "prompt_tokens": 7468,
+   "cache_hit": 6528,
+   "cache_miss": 940,
+   "completion_tokens": 153,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00025238400000000003
+  },
+  {
+   "time_utc": "2026-11-28T08:25:28+00:00",
+   "prompt_tokens": 7695,
+   "cache_hit": 7552,
+   "cache_miss": 143,
+   "completion_tokens": 58,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.890599999999999e-05
+  }
+ ],
+ "error": null
+}

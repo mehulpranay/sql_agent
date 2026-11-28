@@ -1,0 +1,73 @@
+{
+ "idx": 486,
+ "question": "Find the number of left handed winners who participated in the WTA Championships.",
+ "gold_sql": "SELECT count(DISTINCT winner_name) FROM matches WHERE tourney_name  =  'WTA Championships' AND winner_hand  =  'L'",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for handedness, tournament name, and winner. Let me search.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "player handedness",
+     "tournament name",
+     "match winner",
+     "player name"
+    ]
+   },
+   "observation": "{'player handedness': [{'column': 'hand', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['R', 'L', 'U']\", 'profile': '20662 rows, 4 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'loser_hand', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['R', 'L']\", 'profile': '278 rows, 2 distinct'}], 'tournament name': [{'column': 'tourney_name', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['WTA Championships', 'Auckland', 'Brisbane']\", 'profile': '278 rows, 53 distinct'}, {'column': 'tourney_level', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['W', 'I', 'G']\", 'profile': '278 rows, 4 distinct'}, {'column': 'tourney_id', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['2013-W-WT-TUR-01A-2013', '2016-1049', '2016-M020']\", 'profile': '278 rows, 70 distinct'}, {'column': 'tourney_date', 'format': 'time', 'table': 'matches', 'statistics': 'e.g: [20131021, 20160104, 20160111]', 'profile': '278 rows, 57 distinct'}, {'column': 'winner_ioc', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['USA', 'CZE', 'GER']\", 'profile': '278 rows, 21 distinct'}], 'match winner': [{'column': 'winner_entry', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['']\", 'profile': '278 rows, 1 distinct'}, {'column': 'winner_rank', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [1, 6, 9]', 'profile': '278 rows, 46 distinct'}, {'column': 'winner_hand', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['R', 'L']\", 'profile': '278 rows, 2 distinct'}, {'column': 'winner_ht', 'format': 'number', 'table': 'matches', 'statistics': 'e.g: [175, 183, 173]', 'profile': '278 rows, 21 distinct'}, {'column': 'winner_ioc', 'format': 'text', 'table': 'matches', 'statistics': \"e.g: ['USA', 'CZE', 'GER']\", 'profile': '278 rows, 21 distinct'}], 'player name': [{'column': 'player_id', 'format': 'number', 'table': 'players', 'statistics': 'e.g: [200001, 200002, 200003]', 'profile': 'PK, 20662 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Hingis', 'Lucic', 'Henin']\", 'profile': '20662 rows, 15928 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'players', 'statistics': \"e.g: ['Martina', 'Mirjana', 'Justine']\", 'profile': '20662 rows, 6768 distinct'}, {'column': 'player_id', 'format': 'number', 'table': 'rankings', 'statistics': 'e.g: [200748, 200033, 200020]', 'profile': '510437 rows, 2776 distinct'}, {'column': 'birth_date', 'format': 'time', 'table': 'players', 'statistics': 'e.g: [19800930, 19820309, 19820601]', 'profile': '20662 rows, 10228 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The matches table has winner_hand and tourney_name directly. I can count left-handed winners in WTA Championships directly from matches.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT COUNT(*) FROM matches WHERE tourney_name = 'WTA Championships' AND winner_hand = 'L'"
+   },
+   "observation": "[(3,)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The answer is 3 left-handed winners in the WTA Championships.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:47:47+00:00",
+   "prompt_tokens": 6396,
+   "cache_hit": 6144,
+   "cache_miss": 252,
+   "completion_tokens": 74,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00010063200000000001
+  },
+  {
+   "time_utc": "2026-11-28T08:47:48+00:00",
+   "prompt_tokens": 7556,
+   "cache_hit": 7422,
+   "cache_miss": 134,
+   "completion_tokens": 87,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.4566e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:47:49+00:00",
+   "prompt_tokens": 7659,
+   "cache_hit": 7424,
+   "cache_miss": 235,
+   "completion_tokens": 35,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.8522e-05
+  }
+ ],
+ "error": null
+}

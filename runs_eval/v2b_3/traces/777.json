@@ -1,0 +1,72 @@
+{
+ "idx": 777,
+ "question": "What are the Asian countries which have a population larger than that of any country in Africa?",
+ "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT min(population) FROM country WHERE Continent  =  \"Africa\")",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find columns for continent, population, and country name.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "country name",
+     "continent",
+     "population"
+    ]
+   },
+   "observation": "{'country name': [{'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'LocalName', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afganistan/Afqanestan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]', 'profile': 'no repeats, 239 rows, 7 null'}, {'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}], 'continent': [{'column': 'Continent', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['North America', 'Asia', 'Africa']\", 'profile': '239 rows, 7 distinct'}, {'column': 'Region', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Caribbean', 'Southern and Central Asia', 'Central Africa']\", 'profile': '239 rows, 25 distinct'}, {'column': 'SurfaceArea', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [193.0, 652090.0, 1246700.0]', 'profile': '239 rows, 238 distinct'}, {'column': 'Name', 'format': 'text', 'table': 'country', 'statistics': \"e.g: ['Aruba', 'Afghanistan', 'Angola']\", 'profile': 'no repeats, 239 rows'}, {'column': 'Capital', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [129, 1, 56]', 'profile': 'no repeats, 239 rows, 7 null'}], 'population': [{'column': 'Population', 'format': 'number', 'table': 'city', 'statistics': 'e.g: [1780000, 237500, 186800]', 'profile': '4079 rows, 3897 distinct'}, {'column': 'Population', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [103000, 22720000, 12878000]', 'profile': '239 rows, 226 distinct'}, {'column': 'LifeExpectancy', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [78.4, 45.9, 38.3]', 'profile': '239 rows, 160 distinct, 17 null'}, {'column': 'District', 'format': 'text', 'table': 'city', 'statistics': \"e.g: ['Kabol', 'Qandahar', 'Herat']\", 'profile': '4079 rows, 1367 distinct'}, {'column': 'IndepYear', 'format': 'number', 'table': 'country', 'statistics': 'e.g: [1919, 1975, 1912]', 'profile': '239 rows, 88 distinct, 47 null'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: All columns are in the country table. I need Asian countries whose population is larger than the max population of any African country.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT Name FROM country WHERE Continent = 'Asia' AND Population > (SELECT MAX(Population) FROM country WHERE Continent = 'Africa')"
+   },
+   "observation": "[('Bangladesh',), ('China',), ('Indonesia',), ('India',), ('Japan',), ('Pakistan',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the Asian countries with population larger than any African country's population.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:50:42+00:00",
+   "prompt_tokens": 6379,
+   "cache_hit": 6144,
+   "cache_miss": 235,
+   "completion_tokens": 61,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.028200000000001e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:50:42+00:00",
+   "prompt_tokens": 7276,
+   "cache_hit": 7040,
+   "cache_miss": 236,
+   "completion_tokens": 90,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00011051999999999999
+  },
+  {
+   "time_utc": "2026-11-28T08:50:43+00:00",
+   "prompt_tokens": 7404,
+   "cache_hit": 7168,
+   "cache_miss": 236,
+   "completion_tokens": 37,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 7.9104e-05
+  }
+ ],
+ "error": null
+}

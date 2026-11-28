@@ -1,0 +1,74 @@
+{
+ "idx": 542,
+ "question": "What is the first, middle, and last name, along with the id and number of enrollments, for the student who enrolled the most in any program?",
+ "gold_sql": "SELECT T1.student_id ,  T1.first_name ,  T1.middle_name ,  T1.last_name ,  count(*) ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: I need to find student name columns, student id, and enrollment counts. Let me search for relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "student first name",
+     "student middle name",
+     "student last name",
+     "student id",
+     "enrollment count"
+    ]
+   },
+   "observation": "{'student first name': [{'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}], 'student middle name': [{'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}, {'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}], 'student last name': [{'column': 'last_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Ward', 'Balistreri', 'Gleichner']\", 'profile': 'no repeats, 15 rows'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'first_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Timmothy', 'Hobart', 'Warren']\", 'profile': 'no repeats, 15 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'middle_name', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['Anna', 'Lorenz', 'Violet']\", 'profile': 'no repeats, 15 rows'}], 'student id': [{'column': 'student_id', 'format': 'number', 'table': 'Students', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'student_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [14, 9, 7]', 'profile': '15 rows, 8 distinct'}, {'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}, {'column': 'other_student_details', 'format': 'text', 'table': 'Students', 'statistics': \"e.g: ['quia', 'autem', 'facilis']\", 'profile': '15 rows, 14 distinct'}, {'column': 'student_course_id', 'format': 'number', 'table': 'Student_Enrolment_Courses', 'statistics': 'e.g: [0, 1, 2]', 'profile': 'PK, 15 rows'}], 'enrollment count': [{'column': 'semester_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [13, 2, 15]', 'profile': '15 rows, 9 distinct'}, {'column': 'other_details', 'format': 'text', 'table': 'Semesters', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'semester_id', 'format': 'number', 'table': 'Semesters', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}, {'column': 'other_details', 'format': 'text', 'table': 'Student_Enrolment', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'degree_program_id', 'format': 'number', 'table': 'Student_Enrolment', 'statistics': 'e.g: [12, 4, 10]', 'profile': '15 rows, 9 distinct'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for the student who enrolled the most in any program. \"Enrolled the most in any program\" means the student with the most Student_Enrolment records (enrollments across programs). Columns to select: first_name, middle_name, last_name, student_id, and count of enrollments.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT s.first_name, s.middle_name, s.last_name, s.student_id, COUNT(se.student_enrolment_id) AS enrollment_count\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nGROUP BY s.student_id\nORDER BY enrollment_count DESC\nLIMIT 1"
+   },
+   "observation": "[('Frida', 'Aisha', 'Huel', 7, 3)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the student with the most enrollments: Frida Aisha Huel, id 7, with 3 enrollments.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:39:23+00:00",
+   "prompt_tokens": 6670,
+   "cache_hit": 6528,
+   "cache_miss": 142,
+   "completion_tokens": 83,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.0684e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:39:24+00:00",
+   "prompt_tokens": 8102,
+   "cache_hit": 6656,
+   "cache_miss": 1446,
+   "completion_tokens": 174,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.000341268
+  },
+  {
+   "time_utc": "2026-11-28T08:39:25+00:00",
+   "prompt_tokens": 8306,
+   "cache_hit": 8064,
+   "cache_miss": 242,
+   "completion_tokens": 49,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 8.9892e-05
+  }
+ ],
+ "error": null
+}

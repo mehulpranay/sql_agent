@@ -1,0 +1,72 @@
+{
+ "idx": 1032,
+ "question": "Show the property type descriptions of properties belonging to that code.",
+ "gold_sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code",
+ "trace": [
+  {
+   "turn": 0,
+   "thought": "Thought: The question is ambiguous (\"that code\"), but it asks for property type descriptions of properties. Let me find the relevant columns.",
+   "tool": "search_column",
+   "args": {
+    "query": [
+     "property type description",
+     "property type code",
+     "property"
+    ]
+   },
+   "observation": "{'property type description': [{'column': 'property_type_description', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['House, Bungalow, etc.', 'Apartment, Flat, Condo, etc.', 'Field, Meadow.']\", 'profile': 'no repeats, 5 rows'}, {'column': 'property_feature_description', 'format': 'text', 'table': 'Other_Property_Features', 'statistics': \"e.g: ['dolorem', 'earum', 'illo']\", 'profile': '15 rows, 14 distinct'}, {'column': 'property_type_code', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['House', 'Other', 'Field']\", 'profile': '15 rows, 5 distinct'}, {'column': 'property_type_code', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['Apartment', 'Field', 'House']\", 'profile': 'PK, 5 rows'}, {'column': 'other_property_details', 'format': 'text', 'table': 'Properties', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}], 'property type code': [{'column': 'property_type_code', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['House', 'Other', 'Field']\", 'profile': '15 rows, 5 distinct'}, {'column': 'property_type_code', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['Apartment', 'Field', 'House']\", 'profile': 'PK, 5 rows'}, {'column': 'property_type_description', 'format': 'text', 'table': 'Ref_Property_Types', 'statistics': \"e.g: ['House, Bungalow, etc.', 'Apartment, Flat, Condo, etc.', 'Field, Meadow.']\", 'profile': 'no repeats, 5 rows'}, {'column': 'feature_type_code', 'format': 'text', 'table': 'Ref_Feature_Types', 'statistics': \"e.g: ['Amenity', 'Security']\", 'profile': 'PK, 2 rows'}, {'column': 'feature_type_code', 'format': 'text', 'table': 'Other_Available_Features', 'statistics': \"e.g: ['Amenity', 'Security']\", 'profile': '3 rows, 2 distinct'}], 'property': [{'column': 'other_property_details', 'format': 'text', 'table': 'Properties', 'statistics': 'e.g: []', 'profile': '15 rows, 0 distinct, 15 null'}, {'column': 'property_address', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['4745 Emerson Stravenue Suite 829\\\\nSouth Garret, IN 16772-5682', '098 Tremaine Highway Suite 569\\\\nSouth Wilford, NJ 46587-3537', '062 Micaela Court Apt. 707\\\\nMargretville, WV 51628-3617']\", 'profile': 'no repeats, 15 rows'}, {'column': 'property_type_code', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['House', 'Other', 'Field']\", 'profile': '15 rows, 5 distinct'}, {'column': 'property_name', 'format': 'text', 'table': 'Properties', 'statistics': \"e.g: ['park', 'the cole', 'prism']\", 'profile': 'no repeats, 15 rows'}, {'column': 'property_id', 'format': 'number', 'table': 'Properties', 'statistics': 'e.g: [1, 2, 3]', 'profile': 'PK, 15 rows'}]}",
+   "sql_status": null
+  },
+  {
+   "turn": 1,
+   "thought": "Thought: The question asks for property type descriptions of properties belonging to \"that code\" \u2014 meaning the property_type_code. The join is Properties.property_type_code = Ref_Property_Types.property_type_code. Since no specific code is given, I'll return the distinct property type descriptions for properties.",
+   "tool": "ExecuteSQL",
+   "args": {
+    "sql": "SELECT DISTINCT Ref_Property_Types.property_type_description FROM Properties JOIN Ref_Property_Types ON Properties.property_type_code = Ref_Property_Types.property_type_code"
+   },
+   "observation": "[('House, Bungalow, etc.',), ('Other, to be determined.',), ('Field, Meadow.',), ('Apartment, Flat, Condo, etc.',), ('Shop, Retail Outlet.',)]",
+   "sql_status": "Successful"
+  },
+  {
+   "turn": 2,
+   "thought": "Thought: The query returned the property type descriptions of properties belonging to the codes present in the Properties table.",
+   "tool": "Done",
+   "args": {},
+   "observation": "Task Complete",
+   "sql_status": null
+  }
+ ],
+ "model_calls": [
+  {
+   "time_utc": "2026-11-28T08:53:23+00:00",
+   "prompt_tokens": 6458,
+   "cache_hit": 6272,
+   "cache_miss": 186,
+   "completion_tokens": 75,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.171599999999999e-05
+  },
+  {
+   "time_utc": "2026-11-28T08:53:25+00:00",
+   "prompt_tokens": 7424,
+   "cache_hit": 7168,
+   "cache_miss": 256,
+   "completion_tokens": 127,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 0.00013610399999999998
+  },
+  {
+   "time_utc": "2026-11-28T08:53:26+00:00",
+   "prompt_tokens": 7607,
+   "cache_hit": 7296,
+   "cache_miss": 311,
+   "completion_tokens": 40,
+   "cache_reported": true,
+   "peak": false,
+   "cost_usd": 9.2538e-05
+  }
+ ],
+ "error": null
+}

@@ -1,9 +1,8 @@
 """
-exemplars.py  --  the two few-shot examples shown to the agent before every question.
+exemplars.py  --  the two few-shot examples shown to the agent before every question (v2 format).
 
-Copied verbatim from the agent notebook (cell 8), only re-formatted:
-    exemplar_1 : academic DB (empty tables) -> search_column, retry, FindShortestPath, ExecuteSQL
-    exemplar_2 : activity_1 DB -> search_value, search_column, FindShortestPath, UNION query
+    exemplar_1 : academic DB (empty tables), converted mechanically by make_exemplars.py
+    exemplar_2 : activity_1, a real zero-shot run on the v2 schema, produced by make_exemplars.py
 """
 
 exemplar_1 = [{'role': 'user',
@@ -12,24 +11,24 @@ exemplar_1 = [{'role': 'user',
              'keyword, domain_keyword, publication, domain_publication, organization, publication_keyword, '
              'writes, cite\n'
              'ForeignKeys:\n'
-             'domain_author.aid = author.aid\n'
-             'domain_author.did = domain.did\n'
-             'domain_conference.cid = conference.cid\n'
-             'domain_conference.did = domain.did\n'
-             'domain_journal.did = domain.did\n'
-             'domain_journal.jid = journal.jid\n'
-             'domain_keyword.did = domain.did\n'
-             'domain_keyword.kid = keyword.kid\n'
-             'publication.cid = conference.cid\n'
-             'publication.jid = journal.jid\n'
-             'domain_publication.did = domain.did\n'
-             'domain_publication.pid = publication.pid\n'
-             'publication_keyword.pid = publication.pid\n'
-             'publication_keyword.kid = keyword.kid\n'
-             'writes.aid = author.aid\n'
-             'writes.pid = publication.pid\n'
-             'cite.cited = publication.pid\n'
-             'cite.citing = publication.pid\n'
+             'domain_author.aid (0 rows / 0 distinct) = author.aid (PK)\n'
+             'domain_author.did (0 rows / 0 distinct) = domain.did (PK)\n'
+             'domain_conference.cid (0 rows / 0 distinct) = conference.cid (PK)\n'
+             'domain_conference.did (0 rows / 0 distinct) = domain.did (PK)\n'
+             'domain_journal.did (0 rows / 0 distinct) = domain.did (PK)\n'
+             'domain_journal.jid (0 rows / 0 distinct) = journal.jid (PK)\n'
+             'domain_keyword.did (0 rows / 0 distinct) = domain.did (PK)\n'
+             'domain_keyword.kid (0 rows / 0 distinct) = keyword.kid (PK)\n'
+             'publication.cid (0 rows / 0 distinct) = conference.cid (PK)\n'
+             'publication.jid (0 rows / 0 distinct) = journal.jid (PK)\n'
+             'domain_publication.did (0 rows / 0 distinct) = domain.did (PK)\n'
+             'domain_publication.pid (0 rows / 0 distinct) = publication.pid (PK)\n'
+             'publication_keyword.pid (0 rows / 0 distinct) = publication.pid (PK)\n'
+             'publication_keyword.kid (0 rows / 0 distinct) = keyword.kid (PK)\n'
+             'writes.aid (0 rows / 0 distinct) = author.aid (PK)\n'
+             'writes.pid (0 rows / 0 distinct) = publication.pid (PK)\n'
+             'cite.cited (0 rows / 0 distinct) = publication.pid (PK)\n'
+             'cite.citing (0 rows / 0 distinct) = publication.pid (PK)\n'
              '\n'
              "Question: Return me the author in the 'University of Michigan' in Databases area whose papers "
              'have more than 5000 total citations.'},
@@ -44,24 +43,31 @@ exemplar_1 = [{'role': 'user',
                                             '"total citations"]}'}}]},
  {'role': 'tool',
   'content': "{'author name': [{'column': 'name', 'format': 'text', 'table': 'author', 'statistics': 'e.g: "
-             "[]'}, {'column': 'name', 'format': 'text', 'table': 'journal', 'statistics': 'e.g: []'}, "
-             "{'column': 'name', 'format': 'text', 'table': 'conference', 'statistics': 'e.g: []'}, "
-             "{'column': 'name', 'format': 'text', 'table': 'keyword', 'statistics': 'e.g: []'}, {'column': "
-             "'name', 'format': 'text', 'table': 'organization', 'statistics': 'e.g: []'}], 'university "
-             "name': [{'column': 'name', 'format': 'text', 'table': 'journal', 'statistics': 'e.g: []'}, "
-             "{'column': 'name', 'format': 'text', 'table': 'conference', 'statistics': 'e.g: []'}, "
-             "{'column': 'name', 'format': 'text', 'table': 'author', 'statistics': 'e.g: []'}, {'column': "
-             "'homepage', 'format': 'text', 'table': 'organization', 'statistics': 'e.g: []'}, {'column': "
-             "'name', 'format': 'text', 'table': 'organization', 'statistics': 'e.g: []'}], 'academic "
-             "domain': [{'column': 'did', 'format': 'number', 'table': 'domain_author', 'statistics': 'e.g: "
-             "[]'}, {'column': 'did', 'format': 'number', 'table': 'domain_journal', 'statistics': 'e.g: "
-             "[]'}, {'column': 'did', 'format': 'number', 'table': 'domain_conference', 'statistics': 'e.g: "
-             "[]'}, {'column': 'name', 'format': 'text', 'table': 'domain', 'statistics': 'e.g: []'}, "
-             "{'column': 'did', 'format': 'number', 'table': 'domain_keyword', 'statistics': 'e.g: []'}], "
-             "'total citations': [{'column': 'cited', 'format': 'number', 'table': 'cite', 'statistics': "
-             "'e.g: []'}, {'column': 'citation_num', 'format': 'number', 'table': 'publication', "
-             "'statistics': 'e.g: []'}, {'column': 'citing', 'format': 'number', 'table': 'cite', "
-             "'statistics': 'e.g: []'}]}",
+             "[]', 'profile': '0 rows, 0 distinct'}, {'column': 'name', 'format': 'text', 'table': "
+             "'journal', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}, {'column': 'name', "
+             "'format': 'text', 'table': 'conference', 'statistics': 'e.g: []', 'profile': '0 rows, 0 "
+             "distinct'}, {'column': 'name', 'format': 'text', 'table': 'keyword', 'statistics': 'e.g: []', "
+             "'profile': '0 rows, 0 distinct'}, {'column': 'name', 'format': 'text', 'table': "
+             "'organization', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}], 'university name': "
+             "[{'column': 'name', 'format': 'text', 'table': 'journal', 'statistics': 'e.g: []', 'profile': "
+             "'0 rows, 0 distinct'}, {'column': 'name', 'format': 'text', 'table': 'conference', "
+             "'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}, {'column': 'name', 'format': "
+             "'text', 'table': 'author', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}, "
+             "{'column': 'homepage', 'format': 'text', 'table': 'organization', 'statistics': 'e.g: []', "
+             "'profile': '0 rows, 0 distinct'}, {'column': 'name', 'format': 'text', 'table': "
+             "'organization', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}], 'academic domain': "
+             "[{'column': 'did', 'format': 'number', 'table': 'domain_author', 'statistics': 'e.g: []', "
+             "'profile': '0 rows, 0 distinct'}, {'column': 'did', 'format': 'number', 'table': "
+             "'domain_journal', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}, {'column': 'did', "
+             "'format': 'number', 'table': 'domain_conference', 'statistics': 'e.g: []', 'profile': '0 rows, "
+             "0 distinct'}, {'column': 'name', 'format': 'text', 'table': 'domain', 'statistics': 'e.g: []', "
+             "'profile': '0 rows, 0 distinct'}, {'column': 'did', 'format': 'number', 'table': "
+             "'domain_keyword', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}], 'total "
+             "citations': [{'column': 'cited', 'format': 'number', 'table': 'cite', 'statistics': 'e.g: []', "
+             "'profile': '0 rows, 0 distinct'}, {'column': 'citation_num', 'format': 'number', 'table': "
+             "'publication', 'statistics': 'e.g: []', 'profile': '0 rows, 0 distinct'}, {'column': 'citing', "
+             "'format': 'number', 'table': 'cite', 'statistics': 'e.g: []', 'profile': '0 rows, 0 "
+             "distinct'}]}",
   'tool_call_id': 'call_001'},
  {'role': 'assistant',
   'content': 'Thought: author.name, domain.name, and publication.citation_num are relevant. However '
@@ -116,103 +122,122 @@ exemplar_1 = [{'role': 'user',
 
 exemplar_2 = [{'role': 'user',
   'content': 'Database Schema:\n'
-             'Tables: Student, Faculty, Activity, Participates_in, Faculty_Participates_in\n'
+             'Tables: Activity, Participates_in, Faculty_Participates_in, Student, Faculty\n'
              'ForeignKeys:\n'
-             'Participates_in.StuID = Student.stuid\n'
-             'Participates_in.actid = Activity.actid\n'
-             'Faculty_Participates_in.FacID = Faculty.FacID\n'
-             'Faculty_Participates_in.actid = Activity.actid\n'
+             'Participates_in.stuid (70 rows / 30 distinct) = Student.StuID (PK)\n'
+             'Participates_in.actid (70 rows / 13 distinct) = Activity.actid (PK)\n'
+             'Faculty_Participates_in.FacID (40 rows / 18 distinct) = Faculty.FacID (PK)\n'
+             'Faculty_Participates_in.actid (40 rows / 13 distinct) = Activity.actid (PK)\n'
              '\n'
              'Question: Which female students and male professors participated in the Soccer activity? List '
              'their names.'},
  {'role': 'assistant',
-  'content': "Thought: The question mentions 'Soccer activity' which is likely a specific cell value. I also "
-             'need to find columns for female student, male professor, and name.',
+  'content': "Thought: I'll analyze the schema to find the relevant columns for this question.",
   'tool_calls': [{'id': 'call_001',
                   'type': 'function',
-                  'function': {'name': 'search_value',
-                               'arguments': '{"query": "Soccer activity", "table": null, "column": null}'}}]},
+                  'function': {'name': 'search_column',
+                               'arguments': '{"query": ["student name", "student gender", "faculty name", '
+                                            '"faculty gender", "activity name"]}'}}]},
  {'role': 'tool',
-  'content': "[{'contents': 'Soccer', 'table': 'Activity', 'column': 'activity_name'}]",
+  'content': "{'student name': [{'column': 'Major', 'format': 'number', 'table': 'Student', 'statistics': "
+             "'e.g: [600, 520, 540]', 'profile': '34 rows, 6 distinct'}, {'column': 'LName', 'format': "
+             '\'text\', \'table\': \'Student\', \'statistics\': "e.g: [\'Smith\', \'Kim\', \'Jones\']", '
+             "'profile': '34 rows, 31 distinct'}, {'column': 'Fname', 'format': 'text', 'table': 'Student', "
+             '\'statistics\': "e.g: [\'Linda\', \'Tracy\', \'Shiela\']", \'profile\': \'34 rows, 24 '
+             "distinct'}, {'column': 'Advisor', 'format': 'number', 'table': 'Student', 'statistics': 'e.g: "
+             "[1121, 7712, 7792]', 'profile': '34 rows, 18 distinct'}, {'column': 'Sex', 'format': 'text', "
+             '\'table\': \'Student\', \'statistics\': "e.g: [\'F\', \'M\']", \'profile\': \'34 rows, 2 '
+             "distinct'}], 'student gender': [{'column': 'Sex', 'format': 'text', 'table': 'Student', "
+             '\'statistics\': "e.g: [\'F\', \'M\']", \'profile\': \'34 rows, 2 distinct\'}, {\'column\': '
+             '\'Sex\', \'format\': \'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'M\', \'F\']", '
+             "'profile': '58 rows, 2 distinct'}, {'column': 'Major', 'format': 'number', 'table': 'Student', "
+             "'statistics': 'e.g: [600, 520, 540]', 'profile': '34 rows, 6 distinct'}, {'column': 'Age', "
+             "'format': 'number', 'table': 'Student', 'statistics': 'e.g: [18, 19, 21]', 'profile': '34 "
+             "rows, 9 distinct'}, {'column': 'FacID', 'format': 'number', 'table': 'Faculty', 'statistics': "
+             "'e.g: [1082, 1121, 1148]', 'profile': 'PK, 58 rows'}], 'faculty name': [{'column': 'Fname', "
+             '\'format\': \'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Mark\', \'Michael\', '
+             '\'Gerald\']", \'profile\': \'58 rows, 53 distinct\'}, {\'column\': \'Rank\', \'format\': '
+             '\'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Instructor\', \'Professor\', '
+             '\'AssocProf\']", \'profile\': \'58 rows, 4 distinct\'}, {\'column\': \'Lname\', \'format\': '
+             '\'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Giuliano\', \'Goodrich\', '
+             '\'Masson\']", \'profile\': \'no repeats, 58 rows\'}, {\'column\': \'FacID\', \'format\': '
+             "'number', 'table': 'Faculty', 'statistics': 'e.g: [1082, 1121, 1148]', 'profile': 'PK, 58 "
+             "rows'}, {'column': 'FacID', 'format': 'number', 'table': 'Faculty_Participates_in', "
+             "'statistics': 'e.g: [1082, 1121, 1193]', 'profile': '40 rows, 18 distinct'}], 'faculty "
+             "gender': [{'column': 'Sex', 'format': 'text', 'table': 'Faculty', 'statistics': "
+             '"e.g: [\'M\', \'F\']", \'profile\': \'58 rows, 2 distinct\'}, {\'column\': \'Rank\', '
+             '\'format\': \'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Instructor\', '
+             '\'Professor\', \'AssocProf\']", \'profile\': \'58 rows, 4 distinct\'}, {\'column\': \'FacID\', '
+             "'format': 'number', 'table': 'Faculty', 'statistics': 'e.g: [1082, 1121, 1148]', 'profile': "
+             "'PK, 58 rows'}, {'column': 'FacID', 'format': 'number', 'table': 'Faculty_Participates_in', "
+             "'statistics': 'e.g: [1082, 1121, 1193]', 'profile': '40 rows, 18 distinct'}, {'column': "
+             '\'Fname\', \'format\': \'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Mark\', '
+             '\'Michael\', \'Gerald\']", \'profile\': \'58 rows, 53 distinct\'}], \'activity name\': '
+             "[{'column': 'activity_name', 'format': 'text', 'table': 'Activity', 'statistics': "
+             '"e.g: [\'Mountain Climbing\', \'Canoeing\', \'Kayaking\']", \'profile\': \'no repeats, 16 '
+             "rows'}, {'column': 'actid', 'format': 'number', 'table': 'Activity', 'statistics': 'e.g: [770, "
+             "771, 772]', 'profile': 'PK, 16 rows'}, {'column': 'actid', 'format': 'number', 'table': "
+             "'Participates_in', 'statistics': 'e.g: [770, 771, 777]', 'profile': '70 rows, 13 distinct'}, "
+             "{'column': 'actid', 'format': 'number', 'table': 'Faculty_Participates_in', 'statistics': "
+             "'e.g: [784, 785, 790]', 'profile': '40 rows, 13 distinct'}, {'column': 'Lname', 'format': "
+             '\'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Giuliano\', \'Goodrich\', '
+             '\'Masson\']", \'profile\': \'no repeats, 58 rows\'}]}',
   'tool_call_id': 'call_001'},
  {'role': 'assistant',
-  'content': "Thought: Found 'Soccer' in Activity.activity_name. Now I need to find columns for female "
-             'student, male professor, and name.',
+  'content': 'Thought: Let me verify the Soccer activity value and check the Rank values for professors.',
   'tool_calls': [{'id': 'call_002',
                   'type': 'function',
-                  'function': {'name': 'search_column',
-                               'arguments': '{"query": ["female student", "male professor", "name"]}'}}]},
+                  'function': {'name': 'search_value',
+                               'arguments': '{"query": "Soccer", "table": "Activity", "column": '
+                                            '"activity_name"}'}}]},
  {'role': 'tool',
-  'content': "{'female student': [{'column': 'Sex', 'format': 'text', 'table': 'Student', 'statistics': "
-             '"e.g: [\'F\', \'M\']"}, {\'column\': \'Sex\', \'format\': \'text\', \'table\': \'Faculty\', '
-             '\'statistics\': "e.g: [\'M\', \'F\']"}, {\'column\': \'Rank\', \'format\': \'text\', '
-             '\'table\': \'Faculty\', \'statistics\': "e.g: [\'Instructor\', \'Professor\', '
-             '\'AsstProf\']"}], \'male professor\': [{\'column\': \'Sex\', \'format\': \'text\', \'table\': '
-             '\'Faculty\', \'statistics\': "e.g: [\'M\', \'F\']"}, {\'column\': \'Sex\', \'format\': '
-             '\'text\', \'table\': \'Student\', \'statistics\': "e.g: [\'F\', \'M\']"}, {\'column\': '
-             '\'Rank\', \'format\': \'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Instructor\', '
-             '\'Professor\', \'AsstProf\']"}], \'name\': [{\'column\': \'activity_name\', \'format\': '
-             '\'text\', \'table\': \'Activity\', \'statistics\': "e.g: [\'Soccer\', \'Baseball\', '
-             '\'Football\']"}, {\'column\': \'Lname\', \'format\': \'text\', \'table\': \'Faculty\', '
-             '\'statistics\': "e.g: [\'Kumar\', \'Goldman\']"}, {\'column\': \'LName\', \'format\': '
-             '\'text\', \'table\': \'Student\', \'statistics\': "e.g: [\'Smith\', \'Kim\']"}]}',
+  'content': "[{'contents': 'Soccer', 'table': 'Activity', 'column': 'activity_name'}]",
   'tool_call_id': 'call_002'},
  {'role': 'assistant',
-  'content': 'Thought: Student.Sex identifies female students. Faculty.Sex and Faculty.Rank identify male '
-             "professors. However 'name' returned activity_name and only last name columns — I need both "
-             'first name and last name for both Student and Faculty. Let me search more specifically.',
+  'content': "Thought: Now let me verify the value 'Professor' in Faculty.Rank.",
   'tool_calls': [{'id': 'call_003',
                   'type': 'function',
-                  'function': {'name': 'search_column',
-                               'arguments': '{"query": ["first name", "last name"]}'}}]},
+                  'function': {'name': 'search_value',
+                               'arguments': '{"column": "Rank", "query": "Professor", "table": '
+                                            '"Faculty"}'}}]},
  {'role': 'tool',
-  'content': "{'first name': [{'column': 'Fname', 'format': 'text', 'table': 'Faculty', 'statistics': "
-             '"e.g: [\'Baruch\', \'Paul\', \'Brian\']"}, {\'column\': \'Fname\', \'format\': \'text\', '
-             '\'table\': \'Student\', \'statistics\': "e.g: [\'Linda\', \'Tracy\', \'Shiela\']"}, '
-             "{'column': 'activity_name', 'format': 'text', 'table': 'Activity', 'statistics': "
-             '"e.g: [\'Soccer\', \'Baseball\']"}], \'last name\': [{\'column\': \'Lname\', \'format\': '
-             '\'text\', \'table\': \'Faculty\', \'statistics\': "e.g: [\'Kumar\', \'Goldman\', '
-             '\'Cauwenberghs\']"}, {\'column\': \'LName\', \'format\': \'text\', \'table\': \'Student\', '
-             '\'statistics\': "e.g: [\'Smith\', \'Kim\', \'Jones\']"}]}',
+  'content': "[{'contents': 'Professor', 'table': 'Faculty', 'column': 'Rank'}]",
   'tool_call_id': 'call_003'},
  {'role': 'assistant',
-  'content': 'Thought: Columns to select: Student.Fname, Student.LName, Faculty.Fname, Faculty.Lname. Filter '
-             'column: Activity.activity_name. The question asks for two separate groups (female students AND '
-             'male professors) so I will need a UNION query. Let me find join paths for both groups.',
+  'content': 'Thought: Now let me find the join paths between the relevant tables.',
   'tool_calls': [{'id': 'call_004',
                   'type': 'function',
                   'function': {'name': 'FindShortestPath',
-                               'arguments': '{"start": ["Student.Fname", "Faculty.Fname"], "end": '
-                                            '["Activity.activity_name"]}'}}]},
+                               'arguments': '{"start": ["Student.StuID", "Faculty.FacID"], "end": '
+                                            '["Activity.actid"]}'}}]},
  {'role': 'tool',
-  'content': "[('Student.Fname', 'Activity.activity_name', 'Student.Fname <-> Student.stuid = "
-             "Participates_in.StuID <-> Participates_in.actid = Activity.actid <-> Activity.activity_name'), "
-             "('Faculty.Fname', 'Activity.activity_name', 'Faculty.Fname <-> Faculty.FacID = "
-             'Faculty_Participates_in.FacID <-> Faculty_Participates_in.actid = Activity.actid <-> '
-             "Activity.activity_name')]",
+  'content': "[('Student.StuID', 'Activity.actid', 'Student.StuID = Participates_in.stuid <-> "
+             "Participates_in.actid = Activity.actid'), ('Faculty.FacID', 'Activity.actid', 'Faculty.FacID = "
+             "Faculty_Participates_in.FacID <-> Faculty_Participates_in.actid = Activity.actid')]",
   'tool_call_id': 'call_004'},
  {'role': 'assistant',
-  'content': 'Thought: I have both join paths. The question asks for female students AND male professors as '
-             'two separate groups — this requires a UNION query, not a single JOIN.',
+  'content': "Thought: I have all the information needed. I'll use a UNION to combine female students and "
+             'male professors who participated in Soccer.',
   'tool_calls': [{'id': 'call_005',
                   'type': 'function',
                   'function': {'name': 'ExecuteSQL',
-                               'arguments': '{"sql": "SELECT Student.Fname, Student.LName FROM Student JOIN '
-                                            'Participates_in ON Student.stuid = Participates_in.StuID JOIN '
-                                            'Activity ON Participates_in.actid = Activity.actid WHERE '
-                                            "Activity.activity_name = 'Soccer' AND Student.Sex = 'F' UNION "
-                                            'SELECT Faculty.Fname, Faculty.Lname FROM Faculty JOIN '
-                                            'Faculty_Participates_in ON Faculty.FacID = '
-                                            'Faculty_Participates_in.FacID JOIN Activity ON '
-                                            'Faculty_Participates_in.actid = Activity.actid WHERE '
-                                            "Activity.activity_name = 'Soccer' AND Faculty.Sex = 'M' AND "
-                                            'Faculty.Rank = \'Professor\'"}'}}]},
+                               'arguments': '{"sql": "SELECT s.Fname, s.LName\\nFROM Student s\\nJOIN '
+                                            'Participates_in p ON s.StuID = p.stuid\\nJOIN Activity a ON '
+                                            "p.actid = a.actid\\nWHERE a.activity_name = 'Soccer' AND s.Sex "
+                                            "= 'F'\\nUNION\\nSELECT f.Fname, f.Lname\\nFROM Faculty f\\nJOIN "
+                                            'Faculty_Participates_in fp ON f.FacID = fp.FacID\\nJOIN '
+                                            'Activity a ON fp.actid = a.actid\\nWHERE a.activity_name = '
+                                            '\'Soccer\' AND f.Sex = \'M\' AND f.Rank = \'Professor\';"}'}}]},
  {'role': 'tool',
-  'content': "[('Linda', 'Smith'), ('Sarah', 'Schmidt'), ('Stacy', 'Prater'), ('Michael', 'Goodrich')]",
+  'content': "[('Linda', 'Smith'), ('Michael', 'Goodrich'), ('Sarah', 'Schmidt'), ('Stacy', 'Prater')]",
   'tool_call_id': 'call_005'},
  {'role': 'assistant',
-  'content': 'Thought: The UNION query executed successfully returning female students and male professors '
-             'who participated in Soccer.',
+  'content': 'Thought: The query returned the female students and male professors who participated in '
+             'Soccer:\n'
+             '\n'
+             '- Linda Smith (female student)\n'
+             '- Sarah Schmidt (female student)\n'
+             '- Stacy Prater (female student)\n'
+             '- Michael Goodrich (male professor)',
   'tool_calls': [{'id': 'call_006', 'type': 'function', 'function': {'name': 'Done', 'arguments': '{}'}}]},
  {'role': 'tool', 'content': 'Task Complete', 'tool_call_id': 'call_006'}]
-
