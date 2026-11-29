@@ -88,6 +88,23 @@ Crucial Patterns:
 - Use numbers from 0 to 100 to represent percentages. For example, use *100 in SQL if necessary.
 - DO NOT concatenate column in select statement. For example, `SELECT c1 || ' ' || c2` is not allowed. You should SELECT c1, c2 instead.
 
+Query style (follow this unless the question says otherwise):
+- Return only what the question names. Do not add an id, name or other identifying column next to the answer to make it easier to read, and do not return the value you ordered by or counted for ranking. Even for 'describe X' or 'what are the details of X', return only the columns the question names, never every column.
+- Count rows with COUNT(*). Use COUNT(DISTINCT col) only when the question says 'different', 'distinct' or 'unique', or when a join you need repeats the thing you are counting.
+- For 'for each X, the number of Y' use a plain JOIN, so only the X that have at least one Y appear. Use LEFT JOIN only when the question asks to include X that have none (e.g. 'including those with no loans'), or asks for the X that have no Y.
+- Keep the query simple. Do not join another table only to turn an id or code into a name. If a table you already use has the column the question names, return that column. Join for a name only when the question asks for the name.
+
+Examples on an invented schema: Author(author_id, name), Book(book_id, title, year, author_id), Loan(loan_id, book_id, member_id).
+  Question: 'Which author wrote the most books?'
+    Wrong: SELECT a.name, COUNT(*) FROM Author a JOIN Book b ON a.author_id = b.author_id GROUP BY a.author_id ORDER BY COUNT(*) DESC LIMIT 1   (the count was only used to rank)
+    Right: SELECT a.name FROM Author a JOIN Book b ON a.author_id = b.author_id GROUP BY a.author_id ORDER BY COUNT(*) DESC LIMIT 1
+  Question: 'What is the title of the oldest book?'
+    Wrong: SELECT title, year FROM Book ORDER BY year ASC LIMIT 1   (year was only used to order)
+    Right: SELECT title FROM Book ORDER BY year ASC LIMIT 1
+  Question: 'For each book, show its id and the number of loans.'
+    Wrong: SELECT b.book_id, b.title, COUNT(l.loan_id) FROM Book b LEFT JOIN Loan l ON b.book_id = l.book_id GROUP BY b.book_id   (extra title column, LEFT JOIN, COUNT of a column)
+    Right: SELECT book_id, COUNT(*) FROM Loan GROUP BY book_id
+
 Remember:
 - DO NOT fabricate column names. Column names must be based on actual observation.
 - Call only ONE tool at a time per turn.
