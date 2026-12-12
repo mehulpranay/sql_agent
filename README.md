@@ -11,6 +11,16 @@ Live demo: https://mehul-sql-agent.duckdns.org (a few demo databases, a daily qu
 - Of the 125 questions that only the fine-tuned model passes (in the 885 it passes under its own evaluator), about 4 in 10 are defects in the benchmark data or gold queries, 2 in 10 are ambiguous or ties, 3 in 10 are Spider conventions the fine-tuned model learned in training, and 1 in 10 are agent mistakes.
 - A prompt change (v2a) that makes the agent return only the columns the question names lifts the agent to 80.4%. It is not in production: the extra columns the agent adds are useful to a person reading the answer, and Spider scores them as wrong. **The production agent keeps the original v1 prompt.**
 
+## Architecture
+
+### Agent core
+
+![Agent core: one question becomes SQL through a loop of model choices and fixed tools](docs/architecture-agent-core.svg)
+
+### Request flow
+
+![Request flow: browser to Caddy to the container and back](docs/architecture-request-flow.svg)
+
 ## Results on the full dev set
 
 Spider 1.0 dev, 1034 questions, one run per system.
@@ -54,15 +64,7 @@ The shares for conventions and agent errors move by about 5 to 6 points dependin
 | v2c-conventions: query-style rules in the prompt (return only what is named, `COUNT(*)`, plain `JOIN`, no id-to-name joins) | The 50 questions that fail for these reasons, 3 runs against 3 control runs | Passes 7.0 to 12.0 of 50; about 3 of the 5 come from the extra-column rule, the other rules had no measurable effect | Not adopted: small gain, and a risk of breaking predictions that are correct today |
 | A probe flag on `ExecuteSQL` | Not built | It would affect about 4 questions (3 of the 69 failures on the 149, 1 of the 125 left on the 885) | Dropped |
 
-## Architecture
 
-### Agent core
-
-![Agent core: one question becomes SQL through a loop of model choices and fixed tools](docs/architecture-agent-core.svg)
-
-### Request flow
-
-![Request flow: browser to Caddy to the container and back](docs/architecture-request-flow.svg)
 
 ## How the agent works
 
