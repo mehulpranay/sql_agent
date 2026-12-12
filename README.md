@@ -54,6 +54,16 @@ The shares for conventions and agent errors move by about 5 to 6 points dependin
 | v2c-conventions: query-style rules in the prompt (return only what is named, `COUNT(*)`, plain `JOIN`, no id-to-name joins) | The 50 questions that fail for these reasons, 3 runs against 3 control runs | Passes 7.0 to 12.0 of 50; about 3 of the 5 come from the extra-column rule, the other rules had no measurable effect | Not adopted: small gain, and a risk of breaking predictions that are correct today |
 | A probe flag on `ExecuteSQL` | Not built | It would affect about 4 questions (3 of the 69 failures on the 149, 1 of the 125 left on the 885) | Dropped |
 
+## Architecture
+
+### Agent core
+
+![Agent core: one question becomes SQL through a loop of model choices and fixed tools](docs/architecture-agent-core.svg)
+
+### Request flow
+
+![Request flow: browser to Caddy to the container and back](docs/architecture-request-flow.svg)
+
 ## How the agent works
 
 The agent runs a ReAct loop with a limit of 12 turns. Each turn the model writes a short thought and calls one tool; only the first tool call in a turn is executed. The prompt holds the schema (tables and foreign-key lines) and two worked examples. The model is DeepSeek, called at temperature 0 with thinking mode off and strict tool schemas.
