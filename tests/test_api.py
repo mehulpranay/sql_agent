@@ -1,5 +1,6 @@
 """Tests for api.py, using a fake model (no network, no API key) and a tiny database."""
 
+import json
 import sqlite3
 import threading
 import time
@@ -43,9 +44,15 @@ class FakeAgent:
         self.started = threading.Event()
         self.calls = 0
 
-    def __call__(self, client, question, db_id, schema_lookup, db_base_path):
+    def __call__(self, client, question, db_id, schema_lookup, db_base_path, on_event=None):
         self.calls += 1
         self.started.set()
+        if on_event:                 # the live steps the real agent reports (see run_agent)
+            on_event({'type': 'turn', 'turn': 0})
+            on_event({'type': 'tool', 'turn': 0, 'tool': 'search_column', 'args': {'query': ['item name']},
+                      'thought': 'Find the name column.'})
+            on_event({'type': 'result', 'turn': 0, 'tool': 'search_column', 'observation': 'items.name ...',
+                      'sql_status': None})
         if self.block is not None:
             self.block.wait(timeout=10)
         time.sleep(self.delay)
@@ -83,7 +90,8 @@ def test_the_bare_url_serves_the_demo_page(base, agent):
     api, _ = make_api(base, agent)
     response = api.get('/')
     assert response.status_code == 200 and response.headers['content-type'].startswith('text/html')
-    assert '/ask' in response.text and '/databases' in response.text
+    assert '/ask/stream' in response.text and '/databases' in response.text
+    assert 'id="diagram"' in response.text           # the live diagram the page lights up while the agent works
     assert 'innerHTML' not in response.text          # model text and cell values are only ever set as text
 
 
@@ -265,3 +273,116 @@ def test_model_failure_is_a_clean_502_without_secrets_and_is_refunded(base, agen
     assert response.status_code == 502
     assert 'sk-SECRET' not in response.text and 'RuntimeError' not in response.text
     assert app.state.limiter.used('testclient') == 0
+
+
+# ---------------------------------------------------------------------------
+# POST /ask/stream: the same run, as a live stream of steps
+# ---------------------------------------------------------------------------
+
+def read_events(response):
+    """Parse a Server-Sent Events body into [(event name, data)]; comment lines (pings) are skipped."""
+    events = []
+    for block in response.text.split('\n\n'):
+        name, data = None, None
+        for line in block.splitlines():
+            if line.startswith('event: '):
+                name = line[len('event: '):]
+            elif line.startswith('data: '):
+                data = json.loads(line[len('data: '):])
+        if name:
+            events.append((name, data))
+    return events
+
+
+def test_stream_sends_the_steps_then_the_final_answer(base, agent):
+    api, _ = make_api(base, agent)
+    response = api.post('/ask/stream', json=ASK)
+    assert response.status_code == 200
+    assert response.headers['content-type'].startswith('text/event-stream')
+    assert response.headers['cache-control'] == 'no-cache'
+    events = read_events(response)
+    assert [name for name, _ in events] == ['start', 'turn', 'tool', 'result', 'done']
+    tool = dict(events)['tool']
+    assert tool['tool'] == 'search_column' and tool['args'] == {'query': ['item name']}
+    assert tool['thought'] == 'Find the name column.'
+    done = dict(events)['done']
+    assert done['sql'] == agent.sql and done['status'] == 'Successful'
+    assert done['rows'] == [[0, 'item 0'], [1, 'item 1'], [2, 'item 2']]
+
+
+def test_stream_final_answer_matches_ask(base, agent):
+    api, _ = make_api(base, agent, per_client_daily=99)
+    streamed = dict(read_events(api.post('/ask/stream', json=ASK)))['done']
+    plain = api.post('/ask', json=ASK).json()
+    for key in ('db_id', 'question', 'sql', 'status', 'message', 'columns', 'rows', 'truncated',
+                'turns_used', 'stopped_early'):
+        assert streamed[key] == plain[key]
+
+
+def test_stream_texts_are_bounded(base, agent):
+    huge = 'x' * 5000
+
+    def noisy(client, question, db_id, schema_lookup, db_base_path, on_event=None):
+        on_event({'type': 'tool', 'turn': 0, 'tool': 'ExecuteSQL', 'args': {'sql': huge}, 'thought': huge})
+        on_event({'type': 'result', 'turn': 0, 'tool': 'ExecuteSQL', 'observation': huge, 'sql_status': 'Successful'})
+        return agent(client, question, db_id, schema_lookup, db_base_path)
+
+    api, _ = make_api(base, noisy)
+    events = dict(read_events(api.post('/ask/stream', json=ASK)))
+    assert len(events['tool']['thought']) < 700 and len(events['tool']['args']['sql']) < 700
+    assert len(events['result']['observation']) < 700
+
+
+@pytest.mark.parametrize('payload, code', [
+    ({'db_id': 'nope', 'question': 'How many?'}, 404),
+    ({'db_id': 'shop', 'question': ''}, 422),
+    ({'db_id': 'shop', 'question': 'x' * 301}, 422),
+    ({}, 422),
+])
+def test_stream_rejects_bad_requests_before_streaming(base, agent, payload, code):
+    api, _ = make_api(base, agent)
+    assert api.post('/ask/stream', json=payload).status_code == code
+    assert agent.calls == 0
+
+
+def test_stream_counts_against_the_same_daily_limit(base, agent):
+    api, _ = make_api(base, agent, per_client_daily=2)
+    codes = [api.post('/ask/stream', json=ASK).status_code for _ in range(2)]
+    codes.append(api.post('/ask', json=ASK).status_code)
+    assert codes == [200, 200, 429]
+    assert api.post('/ask/stream', json=ASK).status_code == 429
+    assert agent.calls == 2
+
+
+def test_stream_busy_service_says_503_and_refunds(base, agent):
+    agent.block = threading.Event()
+    api, app = make_api(base, agent, max_concurrent=1, slot_wait_s=0.2, per_client_daily=5)
+
+    first = threading.Thread(target=lambda: api.post('/ask/stream', json=ASK))
+    first.start()
+    assert agent.started.wait(timeout=5)                     # the first stream holds the only slot
+
+    second = api.post('/ask/stream', json=ASK)
+    assert second.status_code == 503 and second.headers['Retry-After']
+    assert app.state.limiter.used('testclient') == 1
+
+    agent.block.set()
+    first.join()
+
+
+def test_stream_model_failure_is_an_error_event_without_secrets_and_is_refunded(base, agent):
+    agent.error = RuntimeError('401 Unauthorized, key sk-SECRET-123 invalid')
+    api, app = make_api(base, agent)
+    response = api.post('/ask/stream', json=ASK)
+    events = read_events(response)
+    assert events[-1][0] == 'error' and events[-1][1]['status'] == 502
+    assert 'sk-SECRET' not in response.text and 'RuntimeError' not in response.text
+    assert app.state.limiter.used('testclient') == 0
+
+
+def test_stream_releases_the_slot_after_a_failure(base, agent):
+    agent.error = RuntimeError('boom')
+    api, _ = make_api(base, agent, max_concurrent=1, slot_wait_s=0.2, per_client_daily=9)
+    api.post('/ask/stream', json=ASK)
+    agent.error = None
+    assert api.post('/ask/stream', json=ASK).status_code == 200      # the single slot is free again

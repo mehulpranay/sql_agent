@@ -97,14 +97,21 @@ class ConcurrencyGate:
         self._slots = threading.BoundedSemaphore(max_concurrent)
         self._wait_s = wait_s
 
-    @contextmanager
-    def slot(self):
+    def acquire(self):
+        """Take a slot, waiting up to `wait_s`; raises Busy if none frees up. Pair with release()."""
         if not self._slots.acquire(timeout=self._wait_s):
             raise Busy()
+
+    def release(self):
+        self._slots.release()
+
+    @contextmanager
+    def slot(self):
+        self.acquire()
         try:
             yield
         finally:
-            self._slots.release()
+            self.release()
 
 
 def client_id_from(client_host: str, forwarded_for: str, trusted_proxy_hops: int) -> str:

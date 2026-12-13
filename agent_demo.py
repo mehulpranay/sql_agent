@@ -245,11 +245,27 @@ def make_client():
 # the ReAct loop
 # ----------------------------------------------------------------------------
 
-def run_agent(client, question, db_id, schema_lookup, db_base_path):
+def run_agent(client, question, db_id, schema_lookup, db_base_path, on_event=None):
     """
     Runs the ReAct loop for one question.
     Returns a dict with the predicted SQL, a step-by-step trace and bookkeeping flags.
+
+    on_event (optional) is called with a small dict at three points of every turn, so a caller
+    (the live demo page) can show progress while the loop runs:
+        {'type': 'turn',   'turn': n}                                       the model is being asked
+        {'type': 'tool',   'turn': n, 'tool', 'args', 'thought'}            the model chose a tool
+        {'type': 'result', 'turn': n, 'tool', 'observation', 'sql_status'}  the tool answered
+    It only watches. It cannot change the loop, and an error inside it is swallowed, so a
+    broken callback can never change an answer. Without it (batch evaluation) nothing differs.
     """
+
+    def emit(event):
+        if on_event is None:
+            return
+        try:
+            on_event(event)
+        except Exception:
+            pass
 
     messages = build_initial_message(question, db_id, schema_lookup)
     col_dicts = schema_lookup[db_id]['col_dicts']
@@ -267,6 +283,8 @@ def run_agent(client, question, db_id, schema_lookup, db_base_path):
         if time.monotonic() - started > MAX_SECONDS:      # whole-question time limit
             hit_time_limit = True
             break
+
+        emit({'type': 'turn', 'turn': turn})
 
         response = client.chat.completions.create(
             model=MODEL,
@@ -293,6 +311,8 @@ def run_agent(client, question, db_id, schema_lookup, db_base_path):
         try:
             args = json.loads(tool_call.function.arguments or '{}')
             step['args'] = args
+            emit({'type': 'tool', 'turn': turn, 'tool': tool_name, 'args': args,
+                  'thought': message.content})
 
             if tool_name == 'search_value':
                 observation = search_value(query=args['query'],
@@ -345,6 +365,10 @@ def run_agent(client, question, db_id, schema_lookup, db_base_path):
         observation = limit_text(observation)       # one place that bounds what enters the context
         step['observation'] = observation
         trace.append(step)
+        if step['args'] is None:                    # the arguments did not parse, so no 'tool' event went out yet
+            emit({'type': 'tool', 'turn': turn, 'tool': tool_name, 'args': None, 'thought': message.content})
+        emit({'type': 'result', 'turn': turn, 'tool': tool_name, 'observation': observation,
+              'sql_status': step['sql_status']})
 
         messages.append({'role': 'tool', 'content': observation, 'tool_call_id': tool_id})
 

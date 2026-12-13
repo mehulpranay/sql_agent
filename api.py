@@ -4,6 +4,8 @@ api.py  --  the web API in front of the SQL agent.
     GET  /health      is the service up? (hosting platforms poll this)
     GET  /databases   the demo databases, with a description and example questions
     POST /ask         {"db_id": "...", "question": "..."}  ->  the SQL, the rows and how the run went
+    POST /ask/stream  the same request, answered as a live stream of steps (Server-Sent Events),
+                      which the demo page draws as it happens; the last event carries what /ask returns
     GET  /            the demo page (web/index.html): pick a database, ask, see the SQL and the steps
     GET  /docs        automatic interactive page: you can try the API from the browser
 
@@ -19,6 +21,9 @@ Run it with ONE worker (the counters live in memory):
 """
 
 import os
+import json
+import queue
+import threading
 import time
 import pickle
 import logging
@@ -27,7 +32,7 @@ from pathlib import Path
 from typing import Any, List, Optional
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from demo_dbs import DEMO_DATABASES
@@ -39,6 +44,7 @@ logger = logging.getLogger('sql_agent_api')
 MAX_API_ROWS = 100          # rows returned to the visitor; more are cut and flagged as truncated
 MAX_TRACE_TEXT = 600        # characters of one step's thought / observation shown to the visitor
 PAGE_PATH = Path(__file__).parent / 'web' / 'index.html'
+STREAM_PING_S = 15          # an idle stream sends a comment line this often, so proxies keep it open
 
 
 @dataclass
@@ -107,20 +113,42 @@ def _short(text, limit=MAX_TRACE_TEXT):
     return text if len(text) <= limit else text[:limit] + f' ...({len(text) - limit} more characters)'
 
 
+def _public_args(args):
+    return {k: _short(v) if isinstance(v, str) else v for k, v in args.items()} if isinstance(args, dict) else None
+
+
 def _public_trace(trace):
     """The agent's trace, with every text bounded so one huge cell cannot bloat the response."""
     steps = []
     for step in trace or []:
-        args = step.get('args')
         steps.append(TraceStep(
             turn=int(step.get('turn', len(steps))),
             thought=_short(step.get('thought')),
             tool=str(step.get('tool', '')),
-            args={k: _short(v) if isinstance(v, str) else v for k, v in args.items()}
-                 if isinstance(args, dict) else None,
+            args=_public_args(step.get('args')),
             observation=_short(step.get('observation')),
         ))
     return steps
+
+
+def _public_event(event):
+    """One live step from the agent, cut down to what the page shows, with every text bounded."""
+    kind = event.get('type')
+    data = {'turn': int(event.get('turn', 0))}
+    if kind in ('tool', 'result'):
+        data['tool'] = str(event.get('tool', ''))
+    if kind == 'tool':
+        data['thought'] = _short(event.get('thought'))
+        data['args'] = _public_args(event.get('args'))
+    if kind == 'result':
+        data['observation'] = _short(event.get('observation'))
+        data['sql_status'] = event.get('sql_status')
+    return data
+
+
+def _sse(kind, data):
+    """One Server-Sent Event. json.dumps writes a single line, so a blank line safely ends the event."""
+    return f'event: {kind}\ndata: {json.dumps(data, default=str)}\n\n'
 
 
 def _column_names(sql, width):
@@ -191,12 +219,9 @@ def create_app(schema_lookup, client, db_base_path, run_agent, execute_sql,
             for db_id, info in demos.items()
         ]
 
-    # `def`, not `async def`, on purpose. The agent makes blocking calls (the model's HTTP API, the
-    # database). In an `async def`, a blocking call freezes the server's single event loop, so every
-    # other visitor would wait. A plain `def` is run by FastAPI in a pool of worker threads, so
-    # slow requests overlap instead of queueing.
-    @app.post('/ask', response_model=AskResponse)
-    def ask(body: AskRequest, request: Request):
+    def begin(body, request):
+        """Checks that come before any model work: a known database, then today's limits.
+        Returns who the visitor is, or raises the HTTP error to send back."""
 
         # 1. is it a database we offer?
         if body.db_id not in demos:
@@ -214,22 +239,13 @@ def create_app(schema_lookup, client, db_base_path, run_agent, execute_sql,
                                      f'Please come back tomorrow.')
         if refusal == 'global':
             raise HTTPException(429, 'The demo has reached its daily limit. Please try again tomorrow.')
+        return visitor
 
-        # 3 + 4. wait briefly for a free slot, then run the agent
-        started = time.monotonic()
-        try:
-            with gate.slot():
-                run = run_agent(client, body.question, body.db_id, schema_lookup, db_base_path)
-        except Busy:
-            limiter.refund(visitor)                      # the visitor got nothing, so it costs nothing
-            raise HTTPException(503, 'The service is busy right now. Please try again in a moment.',
-                                headers={'Retry-After': '10'})
-        except Exception:
-            limiter.refund(visitor)
-            logger.exception('agent run failed (db_id=%s)', body.db_id)   # details stay in OUR logs
-            raise HTTPException(502, 'The language model service failed. Please try again later.')
+    busy_error = HTTPException(503, 'The service is busy right now. Please try again in a moment.',
+                               headers={'Retry-After': '10'})
 
-        # the final query's rows (the agent returns the SQL; we fetch a limited number of rows)
+    def finish(run, body, started):
+        """The final query's rows (the agent returns the SQL; we fetch a limited number of rows)."""
         sql, status, message = run['predicted_sql'], run['sql_status'], None
         rows, truncated, columns = [], False, None
         if sql:
@@ -250,6 +266,83 @@ def create_app(schema_lookup, client, db_base_path, run_agent, execute_sql,
             stopped_early=bool(run.get('hit_max_turns') or run.get('hit_time_limit')),
             seconds=seconds, trace=_public_trace(run.get('trace')),
         )
+
+    # `def`, not `async def`, on purpose. The agent makes blocking calls (the model's HTTP API, the
+    # database). In an `async def`, a blocking call freezes the server's single event loop, so every
+    # other visitor would wait. A plain `def` is run by FastAPI in a pool of worker threads, so
+    # slow requests overlap instead of queueing.
+    @app.post('/ask', response_model=AskResponse)
+    def ask(body: AskRequest, request: Request):
+        visitor = begin(body, request)
+
+        # 3 + 4. wait briefly for a free slot, then run the agent
+        started = time.monotonic()
+        try:
+            with gate.slot():
+                run = run_agent(client, body.question, body.db_id, schema_lookup, db_base_path)
+        except Busy:
+            limiter.refund(visitor)                      # the visitor got nothing, so it costs nothing
+            raise busy_error
+        except Exception:
+            limiter.refund(visitor)
+            logger.exception('agent run failed (db_id=%s)', body.db_id)   # details stay in OUR logs
+            raise HTTPException(502, 'The language model service failed. Please try again later.')
+
+        return finish(run, body, started)
+
+    # The same question, answered as a stream. The checks before the run (unknown database, daily
+    # limits, no free slot) still answer with a normal HTTP error, before any stream starts. After
+    # that the run happens in its own thread and every step goes into a queue; this request just
+    # turns the queue into Server-Sent Events. The agent is the same one /ask uses.
+    @app.post('/ask/stream')
+    def ask_stream(body: AskRequest, request: Request):
+        visitor = begin(body, request)
+        started = time.monotonic()
+        try:
+            gate.acquire()
+        except Busy:
+            limiter.refund(visitor)
+            raise busy_error
+
+        events = queue.Queue()      # items are (event name, data); None marks the end
+
+        def emit(event):
+            events.put((event.get('type'), _public_event(event)))
+
+        def work():
+            try:
+                events.put(('start', {'turn': 0}))
+                run = run_agent(client, body.question, body.db_id, schema_lookup, db_base_path, on_event=emit)
+                events.put(('done', finish(run, body, started).model_dump()))
+            except Exception:
+                limiter.refund(visitor)
+                logger.exception('agent run failed (db_id=%s)', body.db_id)   # details stay in OUR logs
+                events.put(('error', {'status': 502,
+                                      'message': 'The language model service failed. Please try again later.'}))
+            finally:
+                gate.release()          # the slot is held until the run really ends, even if the visitor left
+                events.put(None)
+
+        try:
+            threading.Thread(target=work, daemon=True).start()
+        except Exception:
+            gate.release()
+            limiter.refund(visitor)
+            raise
+
+        def stream():
+            while True:
+                try:
+                    item = events.get(timeout=STREAM_PING_S)
+                except queue.Empty:
+                    yield ': ping\n\n'
+                    continue
+                if item is None:
+                    return
+                yield _sse(*item)
+
+        return StreamingResponse(stream(), media_type='text/event-stream',
+                                 headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
 
     return app
 
